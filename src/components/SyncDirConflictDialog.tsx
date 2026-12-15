@@ -52,28 +52,28 @@ export function SyncDirConflictDialog({ dir, onResolve, onCancel }: SyncDirConfl
         </button>
       }
     >
-      <p className="mb-1 text-[13px] leading-relaxed text-inksoft">
+      <p className="mb-1 text-[calc(13px*var(--ui-scale))] leading-relaxed text-inksoft">
         目录里已有数据，请选择如何处理：
       </p>
-      <div className="mb-3 truncate rounded-md border border-line bg-panel2/50 px-3 py-1.5 font-mono text-[12px]" title={dir}>
+      <div className="mb-3 truncate rounded-md border border-line bg-panel2/50 px-3 py-1.5 font-mono text-[calc(12px*var(--ui-scale))]" title={dir}>
         {dir}
       </div>
 
       {/* 合并组（推荐）：两边独有的都保留，只有重名条目需要取舍 */}
-      <div className="mb-1.5 flex items-center gap-1.5 text-[12px] font-medium text-ink">
+      <div className="mb-1.5 flex items-center gap-1.5 text-[calc(12px*var(--ui-scale))] font-medium text-ink">
         合并（两边都保留）
-        <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[10px] text-primarystrong">推荐</span>
+        <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[calc(10px*var(--ui-scale))] text-primarystrong">推荐</span>
       </div>
       <div className="mb-3 grid grid-cols-2 gap-2">
         <button
           className="w-full rounded-md border border-primary/40 px-3 py-2.5 text-left transition-colors hover:border-primary/60 hover:bg-hover"
           onClick={() => onResolve("merge_git")}
         >
-          <div className="flex items-center gap-1.5 text-[13px] font-medium">
+          <div className="flex items-center gap-1.5 text-[calc(13px*var(--ui-scale))] font-medium">
             <GitMerge size={14} className="text-primarystrong" />
             同名用 Git
           </div>
-          <p className="mt-1 text-[12px] leading-relaxed text-inksoft">
+          <p className="mt-1 text-[calc(12px*var(--ui-scale))] leading-relaxed text-inksoft">
             两边独有的都保留；重名的采用 Git 里的配置。
           </p>
         </button>
@@ -81,28 +81,28 @@ export function SyncDirConflictDialog({ dir, onResolve, onCancel }: SyncDirConfl
           className="w-full rounded-md border border-primary/40 px-3 py-2.5 text-left transition-colors hover:border-primary/60 hover:bg-hover"
           onClick={() => onResolve("merge_project")}
         >
-          <div className="flex items-center gap-1.5 text-[13px] font-medium">
+          <div className="flex items-center gap-1.5 text-[calc(13px*var(--ui-scale))] font-medium">
             <Layers size={14} className="text-primarystrong" />
             同名用项目
           </div>
-          <p className="mt-1 text-[12px] leading-relaxed text-inksoft">
+          <p className="mt-1 text-[calc(12px*var(--ui-scale))] leading-relaxed text-inksoft">
             两边独有的都保留；重名的保留项目里的配置。
           </p>
         </button>
       </div>
 
       {/* 覆盖组：单边为准，另一边数据被清空 */}
-      <div className="mb-1.5 text-[12px] font-medium text-ink">覆盖（一边将被清空）</div>
+      <div className="mb-1.5 text-[calc(12px*var(--ui-scale))] font-medium text-ink">覆盖（一边将被清空）</div>
       <div className="grid grid-cols-2 gap-2">
         <button
           className="w-full rounded-md border border-line px-3 py-2.5 text-left transition-colors hover:border-primary/50 hover:bg-hover"
           onClick={() => onResolve("git")}
         >
-          <div className="flex items-center gap-1.5 text-[13px] font-medium">
+          <div className="flex items-center gap-1.5 text-[calc(13px*var(--ui-scale))] font-medium">
             <GitBranch size={14} className="text-primarystrong" />
             清空项目，用 Git
           </div>
-          <p className="mt-1 text-[12px] leading-relaxed text-inksoft">
+          <p className="mt-1 text-[calc(12px*var(--ui-scale))] leading-relaxed text-inksoft">
             项目现有配置全部丢弃，完全使用 Git 目录里的数据。
           </p>
         </button>
@@ -110,17 +110,17 @@ export function SyncDirConflictDialog({ dir, onResolve, onCancel }: SyncDirConfl
           className="w-full rounded-md border border-line px-3 py-2.5 text-left transition-colors hover:border-primary/50 hover:bg-hover"
           onClick={() => onResolve("project")}
         >
-          <div className="flex items-center gap-1.5 text-[13px] font-medium">
+          <div className="flex items-center gap-1.5 text-[calc(13px*var(--ui-scale))] font-medium">
             <Database size={14} className="text-primarystrong" />
             清空目录，用项目
           </div>
-          <p className="mt-1 text-[12px] leading-relaxed text-inksoft">
+          <p className="mt-1 text-[calc(12px*var(--ui-scale))] leading-relaxed text-inksoft">
             目录现有内容全部删除，完全使用项目当前的数据。
           </p>
         </button>
       </div>
 
-      <p className="mt-3 text-[12px] leading-relaxed text-inksoft">
+      <p className="mt-3 text-[calc(12px*var(--ui-scale))] leading-relaxed text-inksoft">
         合并不丢数据；覆盖不可撤销，需保留请先取消备份。
       </p>
     </Modal>

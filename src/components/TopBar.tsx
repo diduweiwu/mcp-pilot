@@ -145,7 +145,7 @@ export function TopBar() {
           >
             <Zap size={14} />
           </span>
-          <span className="text-[14px] font-bold tracking-wide">MCPilot</span>
+          <span className="text-[calc(14px*var(--ui-scale))] font-bold tracking-wide">MCPilot</span>
         </div>
 
         {/* 项目组：切换下拉 + 全量浏览入口连成一个按钮组（中缝共享边线，圆角只在两端） */}
@@ -182,7 +182,7 @@ export function TopBar() {
               <div className="px-2 pb-1 pt-1.5">
                 <div className="relative">
                   <input
-                    className={`field !py-1 text-[12.5px] ${projectKw ? "pr-7" : ""}`}
+                    className={`field !py-1 text-[calc(12.5px*var(--ui-scale))] ${projectKw ? "pr-7" : ""}`}
                     autoFocus
                     placeholder="搜索（最多显示10条）"
                     value={projectKw}
@@ -218,12 +218,12 @@ export function TopBar() {
                   />
                 ))}
                 {filteredProjects.length === 0 && (
-                  <div className="px-3 py-2 text-[12px] text-inksoft/70">
+                  <div className="px-3 py-2 text-[calc(12px*var(--ui-scale))] text-inksoft/70">
                     没有匹配的项目
                   </div>
                 )}
                 {filteredProjects.length > DROPDOWN_MAX && (
-                  <p className="px-3 pb-1.5 pt-1 text-[11px] leading-relaxed text-inksoft/70">
+                  <p className="px-3 pb-1.5 pt-1 text-[calc(11px*var(--ui-scale))] leading-relaxed text-inksoft/70">
                     其余 {filteredProjects.length - DROPDOWN_MAX} 个未显示，可点击右侧按钮浏览全部项目
                   </p>
                 )}
@@ -280,7 +280,7 @@ export function TopBar() {
               <div className="px-2 pb-1 pt-1.5">
                 <div className="relative">
                   <input
-                    className={`field !py-1 text-[12.5px] ${envKw ? "pr-7" : ""}`}
+                    className={`field !py-1 text-[calc(12.5px*var(--ui-scale))] ${envKw ? "pr-7" : ""}`}
                     autoFocus
                     placeholder="搜索（最多显示10条）"
                     value={envKw}
@@ -316,12 +316,12 @@ export function TopBar() {
                   />
                 ))}
                 {filteredEnvOptions.length === 0 && (
-                  <div className="px-3 py-2 text-[12px] text-inksoft/70">
+                  <div className="px-3 py-2 text-[calc(12px*var(--ui-scale))] text-inksoft/70">
                     没有匹配的环境
                   </div>
                 )}
                 {filteredEnvOptions.length > DROPDOWN_MAX && (
-                  <p className="px-3 pb-1.5 pt-1 text-[11px] leading-relaxed text-inksoft/70">
+                  <p className="px-3 pb-1.5 pt-1 text-[calc(11px*var(--ui-scale))] leading-relaxed text-inksoft/70">
                     其余 {filteredEnvOptions.length - DROPDOWN_MAX} 个未显示，可点击右侧按钮浏览全部环境
                   </p>
                 )}
@@ -366,7 +366,7 @@ export function TopBar() {
               onClick={toggle}
             >
             <ModeIcon mode={themeMode} />
-            <span className="text-[12px]">{modeLabel}</span>
+            <span className="text-[calc(12px*var(--ui-scale))]">{modeLabel}</span>
             <ChevronDown
               size={12}
               className={`text-inksoft transition-transform ${open ? "rotate-180" : ""}`}

@@ -137,7 +137,7 @@ function CollapsedStrip({ title, onExpand }: { title: string; onExpand: () => vo
       onClick={onExpand}
     >
       <PanelLeftOpen size={13} className="shrink-0" />
-      <span className="text-[11px] leading-none tracking-widest [writing-mode:vertical-rl]">{title}</span>
+      <span className="text-[calc(11px*var(--ui-scale))] leading-none tracking-widest [writing-mode:vertical-rl]">{title}</span>
     </button>
   );
 }

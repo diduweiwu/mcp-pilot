@@ -100,7 +100,7 @@ export function ToolPane() {
 
       {/* 状态条 */}
       <div className="flex h-9 shrink-0 items-center justify-between border-b border-line px-2.5">
-        <div className="flex min-w-0 items-center gap-1.5 text-[12px]">
+        <div className="flex min-w-0 items-center gap-1.5 text-[calc(12px*var(--ui-scale))]">
           <StatusDot status={status} />
           <span className="truncate text-inksoft">
             {status === "connected"
@@ -163,7 +163,7 @@ export function ToolPane() {
 
       {/* 连接错误提示（whitespace-pre-wrap 保留原始换行；break-all 兜底超长无空格行不溢出） */}
       {status === "error" && err && (
-        <div className="mx-2 mt-2 whitespace-pre-wrap break-all rounded-md border border-err/30 bg-err/10 p-2 text-[12px] leading-relaxed text-err selectable">
+        <div className="mx-2 mt-2 whitespace-pre-wrap break-all rounded-md border border-err/30 bg-err/10 p-2 text-[calc(12px*var(--ui-scale))] leading-relaxed text-err selectable">
           {err}
         </div>
       )}
@@ -199,7 +199,7 @@ export function ToolPane() {
               >
                 <div className="flex items-start gap-1">
                   <div
-                    className={`min-w-0 flex-1 truncate font-mono text-[12.5px] font-medium ${active ? "text-primarystrong" : ""}`}
+                    className={`min-w-0 flex-1 truncate font-mono text-[calc(12.5px*var(--ui-scale))] font-medium ${active ? "text-primarystrong" : ""}`}
                     title={t.name}
                   >
                     {t.name}
@@ -224,7 +224,7 @@ export function ToolPane() {
                   )}
                 </div>
                 <div
-                  className={`mt-0.5 text-[11.5px] leading-snug text-inksoft ${expanded ? "" : "line-clamp-2"}`}
+                  className={`mt-0.5 text-[calc(11.5px*var(--ui-scale))] leading-snug text-inksoft ${expanded ? "" : "line-clamp-2"}`}
                   title={t.description || undefined}
                 >
                   {t.description || "（无描述）"}
@@ -253,7 +253,7 @@ function ConnectedConfigBar({ node }: { node: TreeNode }) {
   return (
     <div className="mb-1">
       <button
-        className="flex w-full items-center justify-between rounded-md border border-line bg-panel2 px-2 py-1.5 text-[12px] text-inksoft transition-colors hover:text-ink"
+        className="flex w-full items-center justify-between rounded-md border border-line bg-panel2 px-2 py-1.5 text-[calc(12px*var(--ui-scale))] text-inksoft transition-colors hover:text-ink"
         onClick={() => setOpen((v) => !v)}
       >
         <span className="flex items-center gap-1.5">
@@ -289,7 +289,7 @@ function PaneWrap({
       className={`flex h-full flex-col overflow-hidden border-r border-line bg-panel/50 ${className ?? ""}`}
     >
       <div className="flex h-9 shrink-0 items-center border-b border-line px-3">
-        <span className="min-w-0 truncate text-[12px] font-semibold text-inksoft">{title}</span>
+        <span className="min-w-0 truncate text-[calc(12px*var(--ui-scale))] font-semibold text-inksoft">{title}</span>
         <span className="flex-1" />
         {right}
       </div>
@@ -343,8 +343,8 @@ const MASKED_VALUE = "******";
 function SummaryRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="mb-1.5">
-      <div className="mb-0.5 text-[11px] text-inksoft/70">{label}</div>
-      <div className="rounded-md bg-panel2 px-2 py-1 font-mono text-[12px] break-all selectable">
+      <div className="mb-0.5 text-[calc(11px*var(--ui-scale))] text-inksoft/70">{label}</div>
+      <div className="rounded-md bg-panel2 px-2 py-1 font-mono text-[calc(12px*var(--ui-scale))] break-all selectable">
         {children}
       </div>
     </div>
@@ -437,14 +437,14 @@ function ServerSummary({ node, status }: { node: TreeNode; status: string }) {
         </SummaryRow>
       )}
 
-      <div className="mb-2.5 flex items-center gap-1 text-[11px] text-inksoft">
+      <div className="mb-2.5 flex items-center gap-1 text-[calc(11px*var(--ui-scale))] text-inksoft">
         <Clock size={11} /> 调用超时 {effectiveTimeoutMs} ms
         {cfg.timeout_ms < effectiveTimeoutMs && (
           <span className="text-inksoft/60">· 全局下限生效</span>
         )}
       </div>
       {cfg.note?.trim() && (
-        <div className="mb-2.5 rounded-md bg-panel2 p-2 text-[12px] leading-relaxed text-inksoft selectable">
+        <div className="mb-2.5 rounded-md bg-panel2 p-2 text-[calc(12px*var(--ui-scale))] leading-relaxed text-inksoft selectable">
           {cfg.note}
         </div>
       )}
@@ -495,7 +495,7 @@ function ServerSummary({ node, status }: { node: TreeNode; status: string }) {
           >
             <Pencil size={13} /> 编辑配置
           </button>
-          <p className="mt-2 text-center text-[11px] text-inksoft/60">
+          <p className="mt-2 text-center text-[calc(11px*var(--ui-scale))] text-inksoft/60">
             提示：双击左侧节点可直接连接
           </p>
         </>

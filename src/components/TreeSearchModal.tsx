@@ -101,12 +101,12 @@ function HitRow({ hit, active, onHover, onPick }: HitRowProps) {
     >
       <HitIcon node={hit.node} />
       <div className="min-w-0 flex-1">
-        <div className="truncate text-[13px] font-medium leading-[18px] text-ink">
+        <div className="truncate text-[calc(13px*var(--ui-scale))] font-medium leading-[18px] text-ink">
           <HighlightedText text={hit.node.name} ranges={hit.nameRanges} />
         </div>
-        <div className="truncate text-[11px] leading-[16px] text-inksoft">
+        <div className="truncate text-[calc(11px*var(--ui-scale))] leading-[16px] text-inksoft">
           {hit.path ? (
-            <span className="font-mono text-[10.5px]">
+            <span className="font-mono text-[calc(10.5px*var(--ui-scale))]">
               <HighlightedText text={hit.path} ranges={hit.pathRanges} />
             </span>
           ) : (
@@ -194,7 +194,7 @@ export function TreeSearchModal({ onClose, onPick }: TreeSearchModalProps) {
         <div className="relative border-b border-line">
           <Search size={15} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-inksoft" />
           <input
-            className="w-full bg-transparent py-3 pl-10 pr-3 text-[14px] text-ink outline-none placeholder:text-inksoft/60"
+            className="w-full bg-transparent py-3 pl-10 pr-3 text-[calc(14px*var(--ui-scale))] text-ink outline-none placeholder:text-inksoft/60"
             autoFocus
             placeholder="搜索目录 / Server（支持路径，空格分隔多个关键字）"
             value={kw}
@@ -206,7 +206,7 @@ export function TreeSearchModal({ onClose, onPick }: TreeSearchModalProps) {
         {/* 结果列表：命中名称与路径，命中片段高亮 */}
         <div ref={listRef} className="max-h-[46vh] overflow-y-auto p-1.5">
           {hits.length === 0 ? (
-            <div className="py-8 text-center text-[12.5px] text-inksoft">
+            <div className="py-8 text-center text-[calc(12.5px*var(--ui-scale))] text-inksoft">
               没有匹配的目录 / Server
             </div>
           ) : (
@@ -224,7 +224,7 @@ export function TreeSearchModal({ onClose, onPick }: TreeSearchModalProps) {
         </div>
 
         {/* 底部操作提示 + 结果计数 */}
-        <div className="flex items-center gap-3 border-t border-line bg-panel2 px-3 py-1.5 text-[11px] text-inksoft/80">
+        <div className="flex items-center gap-3 border-t border-line bg-panel2 px-3 py-1.5 text-[calc(11px*var(--ui-scale))] text-inksoft/80">
           <span>↑↓ 选择</span>
           <span>↩ 定位</span>
           <span>Esc 关闭</span>

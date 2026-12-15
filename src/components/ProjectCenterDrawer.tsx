@@ -192,8 +192,8 @@ export function ProjectCenterDrawer({ open, onClose }: Props) {
         emptyText="没有匹配的项目"
         renderCard={(p) => (
           <>
-            <span className="w-full truncate text-[12.5px] font-medium text-ink">{p.name}</span>
-            <span className="w-full truncate text-[11px] text-inksoft/70">
+            <span className="w-full truncate text-[calc(12.5px*var(--ui-scale))] font-medium text-ink">{p.name}</span>
+            <span className="w-full truncate text-[calc(11px*var(--ui-scale))] text-inksoft/70">
               {p.sync_dir || "未绑定同步目录"}
             </span>
           </>
@@ -219,7 +219,7 @@ export function ProjectCenterDrawer({ open, onClose }: Props) {
                 /* 外层 div 承担截断省略：Tooltip 包装层是 inline-flex，直接截断会失效 */
                 <div className="truncate">
                   <Tooltip content={p.sync_dir}>
-                    <span className="font-mono text-[11.5px] text-inksoft">{p.sync_dir}</span>
+                    <span className="font-mono text-[calc(11.5px*var(--ui-scale))] text-inksoft">{p.sync_dir}</span>
                   </Tooltip>
                 </div>
               ) : (
@@ -250,7 +250,7 @@ export function ProjectCenterDrawer({ open, onClose }: Props) {
           </>
         )}
         footer={
-          <button className="btn-ghost h-8 flex-1 gap-1.5 text-[12.5px]" onClick={startCreate}>
+          <button className="btn-ghost h-8 flex-1 gap-1.5 text-[calc(12.5px*var(--ui-scale))]" onClick={startCreate}>
             <FolderPlus size={14} /> 新建项目
           </button>
         }
@@ -296,7 +296,7 @@ export function ProjectCenterDrawer({ open, onClose }: Props) {
             onChange={setFormSyncDir}
             onEnter={() => void submitForm()}
           />
-          <p className="mt-1.5 text-[12px] leading-relaxed text-inksoft">
+          <p className="mt-1.5 text-[calc(12px*var(--ui-scale))] leading-relaxed text-inksoft">
             {mode === "create" ? (
               /* 新建说明：与原「新建项目」弹窗一致 */
               <>
@@ -315,7 +315,7 @@ export function ProjectCenterDrawer({ open, onClose }: Props) {
           </p>
         </div>
         {formError && (
-          <div className="mt-2 rounded-md border border-err/30 bg-err/10 px-3 py-2 text-[12px] leading-relaxed text-err">
+          <div className="mt-2 rounded-md border border-err/30 bg-err/10 px-3 py-2 text-[calc(12px*var(--ui-scale))] leading-relaxed text-err">
             {formError}
           </div>
         )}

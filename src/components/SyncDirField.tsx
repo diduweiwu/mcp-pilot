@@ -69,7 +69,7 @@ export function SyncDirField({ value, onChange, onEnter, autoFocus }: SyncDirFie
         }}
       />
       <button
-        className="btn-ghost h-8 shrink-0 gap-1.5 !px-2.5 text-[12px]"
+        className="btn-ghost h-8 shrink-0 gap-1.5 !px-2.5 text-[calc(12px*var(--ui-scale))]"
         title="从文件系统选择目录（不要求是 git 仓库）"
         disabled={picking}
         onClick={() => void pick()}

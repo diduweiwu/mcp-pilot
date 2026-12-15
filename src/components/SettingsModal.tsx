@@ -1,6 +1,6 @@
 /**
  * 设置弹窗：左侧竖排 tab 导航 + 右侧内容区——外观（明暗三态、主题色、
- * 资源树斑马纹）、调用（全局调用超时）、关于（版本信息 + 在线更新）。
+ * 界面大小、资源树斑马纹）、调用（全局调用超时）、关于（版本信息 + 在线更新）。
  * 弹窗固定高度（Modal height），切 tab 时尺寸不跳变，内容超长由右侧区域内部滚动。
  */
 import { useEffect, useState } from "react";
@@ -21,7 +21,7 @@ import { check, type Update } from "@tauri-apps/plugin-updater";
 import { relaunch } from "@tauri-apps/plugin-process";
 import { useAppStore, MAX_CALL_TIMEOUT_SECS } from "../store";
 import { CHANGELOG_RAW, getVersionNotes } from "../lib/changelog";
-import { ACCENT_COLOR_OPTIONS, type ThemeMode } from "../theme";
+import { ACCENT_COLOR_OPTIONS, UI_SCALE_OPTIONS, type ThemeMode } from "../theme";
 import { openRepoPage, REPO_URL } from "../api";
 import { isImeComposing, Modal, Tooltip } from "./ui";
 import { GithubIcon } from "./icons";
@@ -69,7 +69,7 @@ export function SettingsModal({ open, onClose }: Props) {
             <button
               key={t.key}
               onClick={() => setTab(t.key)}
-              className={`flex items-center gap-2 rounded-md px-2.5 py-2 text-[12.5px] font-medium transition-colors ${
+              className={`flex items-center gap-2 rounded-md px-2.5 py-2 text-[calc(12.5px*var(--ui-scale))] font-medium transition-colors ${
                 tab === t.key
                   ? "bg-panel text-primarystrong shadow-sm"
                   : "text-inksoft hover:bg-hover hover:text-ink"
@@ -92,10 +92,18 @@ export function SettingsModal({ open, onClose }: Props) {
   );
 }
 
-/** 外观 tab：明暗三态切换 + 主题色选择 + 资源树斑马纹开关 */
+/** 外观 tab：明暗三态切换 + 主题色选择 + 界面大小 + 资源树斑马纹开关 */
 function AppearanceSection() {
-  const { themeMode, setThemeMode, accentColor, setAccentColor, treeZebra, setTreeZebra } =
-    useAppStore();
+  const {
+    themeMode,
+    setThemeMode,
+    accentColor,
+    setAccentColor,
+    uiScale,
+    setUiScale,
+    treeZebra,
+    setTreeZebra,
+  } = useAppStore();
 
   return (
     <section className="anim-fade-in">
@@ -105,7 +113,7 @@ function AppearanceSection() {
           <button
             key={o.key}
             onClick={() => void setThemeMode(o.key)}
-            className={`flex flex-1 items-center justify-center gap-1.5 rounded-md border py-2 text-[12.5px] transition-colors ${
+            className={`flex flex-1 items-center justify-center gap-1.5 rounded-md border py-2 text-[calc(12.5px*var(--ui-scale))] transition-colors ${
               themeMode === o.key
                 ? "border-primary bg-primarysoft text-primarystrong"
                 : "border-line text-ink hover:bg-hover"
@@ -116,7 +124,7 @@ function AppearanceSection() {
           </button>
         ))}
       </div>
-      <p className="text-[11.5px] text-inksoft/70">
+      <p className="text-[calc(11.5px*var(--ui-scale))] text-inksoft/70">
         「跟随系统」会实时响应系统的深浅色切换。
       </p>
 
@@ -126,7 +134,7 @@ function AppearanceSection() {
           <button
             key={o.key}
             onClick={() => void setAccentColor(o.key)}
-            className={`flex items-center gap-1.5 rounded-md border py-1.5 pl-2 pr-2.5 text-[12.5px] transition-colors ${
+            className={`flex items-center gap-1.5 rounded-md border py-1.5 pl-2 pr-2.5 text-[calc(12.5px*var(--ui-scale))] transition-colors ${
               accentColor === o.key
                 ? "border-primary bg-primarysoft text-primarystrong"
                 : "border-line text-ink hover:bg-hover"
@@ -137,8 +145,35 @@ function AppearanceSection() {
           </button>
         ))}
       </div>
-      <p className="text-[11.5px] leading-relaxed text-inksoft/70">
+      <p className="text-[calc(11.5px*var(--ui-scale))] leading-relaxed text-inksoft/70">
         主题色会影响按钮、选中高亮与悬浮反馈等强调色；悬浮反馈为所选颜色的淡色底，明暗两种模式下都已按可读性调校。
+      </p>
+
+      <label className="label mt-4">界面大小</label>
+      <div className="mb-1 flex flex-wrap gap-2">
+        {UI_SCALE_OPTIONS.map((o) => (
+          <button
+            key={o.key}
+            onClick={() => void setUiScale(o.key)}
+            className={`flex items-center gap-1.5 rounded-md border py-1.5 pl-2 pr-2.5 text-[calc(12.5px*var(--ui-scale))] transition-colors ${
+              uiScale === o.key
+                ? "border-primary bg-primarysoft text-primarystrong"
+                : "border-line text-ink hover:bg-hover"
+            }`}
+          >
+            <span className="text-[calc(11px*var(--ui-scale))] font-semibold">Aa</span>
+            {o.label}
+          </button>
+        ))}
+      </div>
+      {/* 预览行：字号与 emoji 直接读当前档位（根元素 --ui-scale），切换即时可见 */}
+      <div className="mb-1 flex items-center gap-2 rounded-md border border-line bg-panel2 px-3 py-2 text-ink">
+        <span className="text-inksoft/70">预览</span>
+        <span>界面文字 Aa 123</span>
+        <span>😀</span>
+      </div>
+      <p className="text-[calc(11.5px*var(--ui-scale))] leading-relaxed text-inksoft/70">
+        整体放大页面字号与 emoji，标准档为当前尺寸；图标与各栏宽度保持原样。
       </p>
 
       <label className="label mt-4">资源树</label>
@@ -151,8 +186,8 @@ function AppearanceSection() {
         className="mb-1 flex w-full cursor-pointer items-center gap-3 rounded-md border border-line px-3 py-2.5 text-left transition-colors hover:bg-hover"
       >
         <span className="min-w-0 flex-1">
-          <span className="block text-[12.5px] text-ink">目录斑马纹</span>
-          <span className="mt-0.5 block text-[11.5px] leading-relaxed text-inksoft/70">
+          <span className="block text-[calc(12.5px*var(--ui-scale))] text-ink">目录斑马纹</span>
+          <span className="mt-0.5 block text-[calc(11.5px*var(--ui-scale))] leading-relaxed text-inksoft/70">
             目录条目按可见顺序隔行显示淡色底纹，展开收起后自动重新编排。
           </span>
         </span>
@@ -224,7 +259,7 @@ function CallSection() {
         onBlur={commit}
         onKeyDown={(e) => !isImeComposing(e) && e.key === "Enter" && (e.target as HTMLInputElement).blur()}
       />
-      <p className="mt-1.5 text-[11.5px] leading-relaxed text-inksoft/70">
+      <p className="mt-1.5 text-[calc(11.5px*var(--ui-scale))] leading-relaxed text-inksoft/70">
         工具调用等待结果的超时下限，范围 1 ~ {MAX_CALL_TIMEOUT_SECS} 秒，默认 60 秒。
         实际生效取本值与 Server 配置中「调用超时」的较大者——单独调大过超时的 Server 不受影响。
       </p>
@@ -250,7 +285,7 @@ function AboutSection() {
   return (
     <section className="anim-fade-in">
       {/* 版本与隐私说明：card 呈现 */}
-      <div className="flex items-start gap-1.5 rounded-md bg-panel2 p-3 text-[12px] leading-relaxed text-inksoft">
+      <div className="flex items-start gap-1.5 rounded-md bg-panel2 p-3 text-[calc(12px*var(--ui-scale))] leading-relaxed text-inksoft">
         <Info size={14} className="mt-0.5 shrink-0" />
         <span>
           MCPilot {version ? `v${version}` : ""} — 本地 MCP 调试工作台。全部数据仅保存在本机应用数据目录的
@@ -390,7 +425,7 @@ function UpdaterSection({
           </button>
         )}
         {state === "checking" && (
-          <span className="flex h-8 items-center gap-1.5 text-[12.5px] text-inksoft">
+          <span className="flex h-8 items-center gap-1.5 text-[calc(12.5px*var(--ui-scale))] text-inksoft">
             <Loader2 size={14} className="animate-spin" /> 正在检查更新…
           </span>
         )}
@@ -400,7 +435,7 @@ function UpdaterSection({
           </button>
         )}
         {state === "downloading" && (
-          <span className="flex h-8 items-center gap-1.5 text-[12.5px] text-inksoft">
+          <span className="flex h-8 items-center gap-1.5 text-[calc(12.5px*var(--ui-scale))] text-inksoft">
             <Loader2 size={14} className="animate-spin" />
             正在下载… {pct}%
           </span>
@@ -411,7 +446,7 @@ function UpdaterSection({
           </button>
         )}
         {note && state === "idle" && (
-          <span className="text-[12px] text-ok">{note}</span>
+          <span className="text-[calc(12px*var(--ui-scale))] text-ok">{note}</span>
         )}
         {/* 右侧附加入口 icon（更新日志 / GitHub 仓库）：紧跟状态元素之后 */}
         {trailing && <span className="flex shrink-0 items-center gap-1">{trailing}</span>}
@@ -426,12 +461,12 @@ function UpdaterSection({
         </div>
       )}
       {error && (
-        <div className="mt-2 rounded-md border border-err/30 bg-err/10 px-2.5 py-1.5 text-[12px] leading-relaxed text-err">
+        <div className="mt-2 rounded-md border border-err/30 bg-err/10 px-2.5 py-1.5 text-[calc(12px*var(--ui-scale))] leading-relaxed text-err">
           {error}
         </div>
       )}
         {state === "idle" && !note && !error && (
-          <p className="mt-2 text-[11.5px] leading-relaxed text-inksoft/70">
+          <p className="mt-2 text-[calc(11.5px*var(--ui-scale))] leading-relaxed text-inksoft/70">
             检查 GitHub Releases 获取最新版本，下载前会校验更新包签名。
           </p>
         )}
@@ -441,8 +476,8 @@ function UpdaterSection({
             无日志内容则不出框 */}
         {["available", "downloading", "installed"].includes(state) && update?.body?.trim() && (
           <div className="mt-2.5 rounded-md border border-line bg-panel2 px-3 py-2">
-            <p className="mb-1 text-[11px] text-inksoft">更新日志 · v{newVersion}</p>
-            <div className="max-h-[150px] overflow-y-auto whitespace-pre-wrap [overflow-wrap:anywhere] text-[12px] leading-relaxed text-ink/90">
+            <p className="mb-1 text-[calc(11px*var(--ui-scale))] text-inksoft">更新日志 · v{newVersion}</p>
+            <div className="max-h-[150px] overflow-y-auto whitespace-pre-wrap [overflow-wrap:anywhere] text-[calc(12px*var(--ui-scale))] leading-relaxed text-ink/90">
               {update.body.trim()}
             </div>
           </div>
@@ -482,11 +517,11 @@ function ChangelogModal({ onClose }: { onClose: () => void }) {
       }
     >
       {notes ? (
-        <div className="max-h-[300px] overflow-y-auto whitespace-pre-wrap [overflow-wrap:anywhere] text-[12.5px] leading-relaxed text-ink">
+        <div className="max-h-[300px] overflow-y-auto whitespace-pre-wrap [overflow-wrap:anywhere] text-[calc(12.5px*var(--ui-scale))] leading-relaxed text-ink">
           {notes.body}
         </div>
       ) : (
-        <p className="text-[12.5px] leading-relaxed text-inksoft">
+        <p className="text-[calc(12.5px*var(--ui-scale))] leading-relaxed text-inksoft">
           {version
             ? `CHANGELOG.md 中暂无 v${version} 的记录（v0.1.19 之前的版本未维护更新日志）。`
             : "演示模式下取不到当前应用版本号，无法定位对应日志。"}

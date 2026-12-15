@@ -270,7 +270,7 @@ export function KVEditor({
       <div className="mb-1 flex items-center justify-between">
         <label className="label !mb-0">{title}</label>
         <button
-          className="flex items-center gap-1 rounded px-1.5 py-0.5 text-[12px] text-inksoft hover:bg-hover hover:text-ink"
+          className="flex items-center gap-1 rounded px-1.5 py-0.5 text-[calc(12px*var(--ui-scale))] text-inksoft hover:bg-hover hover:text-ink"
           onClick={() => setRows([...rows, ["", ""]])}
         >
           <Plus size={12} /> 添加
@@ -278,7 +278,7 @@ export function KVEditor({
       </div>
       <div className="space-y-1.5">
         {rows.length === 0 && (
-          <div className="rounded-md border border-dashed border-line px-3 py-2 text-[12px] text-inksoft/70">
+          <div className="rounded-md border border-dashed border-line px-3 py-2 text-[calc(12px*var(--ui-scale))] text-inksoft/70">
             暂无条目，点击「添加」新增。
           </div>
         )}
@@ -388,7 +388,7 @@ export function KVEditor({
                     {suggestCandidates.map((name, ci) => (
                       <button
                         key={name}
-                        className={`flex w-full items-center px-2.5 py-1 text-left font-mono text-[12px] transition-colors ${
+                        className={`flex w-full items-center px-2.5 py-1 text-left font-mono text-[calc(12px*var(--ui-scale))] transition-colors ${
                           ci === suggestIdx ? "bg-hover text-ink" : "text-inksoft hover:bg-hover hover:text-ink"
                         }`}
                         // mousedown 先于 blur：preventDefault 保住输入框焦点，点击后主动关闭
@@ -414,7 +414,7 @@ export function KVEditor({
               )}
               {sensitiveOn && (
                 <label
-                  className={`mt-1.5 flex shrink-0 items-center gap-0.5 text-[11px] ${
+                  className={`mt-1.5 flex shrink-0 items-center gap-0.5 text-[calc(11px*var(--ui-scale))] ${
                     sensitive ? "text-primarystrong" : "text-inksoft"
                   } ${!k.trim() ? "cursor-not-allowed opacity-50" : "cursor-pointer"}`}
                   title="敏感信息：值在配置摘要与编辑器中打码显示（眼睛可临时查看明文），连接仍使用真实值"
@@ -444,13 +444,13 @@ export function KVEditor({
         })}
         {/* 键名重复提示：重名条目不写回（不会静默合并），调用方据此禁用保存 */}
         {dupKeys && (
-          <p className="text-[11.5px] leading-relaxed text-err">
+          <p className="text-[calc(11.5px*var(--ui-scale))] leading-relaxed text-err">
             存在重复的键名：{dupKeys.join("、")}——重复条目不会被保存，请修改名称后再保存。
           </p>
         )}
         {/* 环境变量引用提示条：点击 chip 复制 {{变量名}}，粘贴到任意值框即可引用 */}
         {availableVars != null && (
-          <div className="mt-1.5 flex flex-wrap items-center gap-1 text-[11px] text-inksoft">
+          <div className="mt-1.5 flex flex-wrap items-center gap-1 text-[calc(11px*var(--ui-scale))] text-inksoft">
             <span className="shrink-0">可引用：</span>
             {availableVars.length > 0 ? (
               <>

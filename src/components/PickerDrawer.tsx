@@ -172,7 +172,7 @@ export function PagedPickerDrawer<T>({
       escClose={escClose}
     >
       <div className="flex h-full min-h-0 flex-col">
-        {subtitle && <p className="mb-2 text-[11.5px] leading-relaxed text-inksoft">{subtitle}</p>}
+        {subtitle && <p className="mb-2 text-[calc(11.5px*var(--ui-scale))] leading-relaxed text-inksoft">{subtitle}</p>}
 
         {/* 工具条：关键字过滤（有输入显示一键清空 ×）+ 视图切换分段按钮 */}
         <div className="mb-2 flex shrink-0 items-center gap-2">
@@ -180,7 +180,7 @@ export function PagedPickerDrawer<T>({
             <div className="relative min-w-0 flex-1">
               <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-inksoft" />
               <input
-                className={`field !py-1 pl-7 text-[12.5px] ${kw ? "pr-7" : ""}`}
+                className={`field !py-1 pl-7 text-[calc(12.5px*var(--ui-scale))] ${kw ? "pr-7" : ""}`}
                 placeholder="搜索…"
                 value={kw}
                 onChange={(e) => {
@@ -227,7 +227,7 @@ export function PagedPickerDrawer<T>({
 
         {/* 内容区：无匹配显示占位；grid = 卡片网格 / table = 表格，超出内部滚动 */}
         {filtered.length === 0 ? (
-          <div className="flex flex-1 items-center justify-center text-[12px] text-inksoft">
+          <div className="flex flex-1 items-center justify-center text-[calc(12px*var(--ui-scale))] text-inksoft">
             {emptyText}
           </div>
         ) : view === "grid" ? (
@@ -249,7 +249,7 @@ export function PagedPickerDrawer<T>({
                         onPick(it);
                       }
                     }}
-                    className={`group relative flex h-[52px] min-w-0 cursor-pointer flex-col justify-center gap-0.5 rounded-md border px-2.5 py-1.5 text-left transition-colors ${
+                    className={`group relative flex h-[calc(52px*var(--ui-scale))] min-w-0 cursor-pointer flex-col justify-center gap-0.5 rounded-md border px-2.5 py-1.5 text-left transition-colors ${
                       picked ? "border-primary bg-primarysoft" : "border-line hover:bg-hover"
                     }`}
                   >
@@ -272,19 +272,19 @@ export function PagedPickerDrawer<T>({
         ) : (
           <div className="min-h-0 flex-1 overflow-y-auto pr-0.5">
             {/* table-fixed：列宽由 className 固定分配，长文本列内 truncate 生效 */}
-            <table className="w-full table-fixed border-separate border-spacing-0 text-[12.5px]">
+            <table className="w-full table-fixed border-separate border-spacing-0 text-[calc(12.5px*var(--ui-scale))]">
               <thead>
                 <tr>
                   {columns!.map((c) => (
                     <th
                       key={c.label}
-                      className={`border-b border-line px-2.5 pb-1.5 text-left text-[11.5px] font-medium text-inksoft ${c.className ?? ""}`}
+                      className={`border-b border-line px-2.5 pb-1.5 text-left text-[calc(11.5px*var(--ui-scale))] font-medium text-inksoft ${c.className ?? ""}`}
                     >
                       {c.label}
                     </th>
                   ))}
                   {renderActions && (
-                    <th className="w-[84px] border-b border-line px-2.5 pb-1.5 text-left text-[11.5px] font-medium text-inksoft">
+                    <th className="w-[84px] border-b border-line px-2.5 pb-1.5 text-left text-[calc(11.5px*var(--ui-scale))] font-medium text-inksoft">
                       操作
                     </th>
                   )}
@@ -325,7 +325,7 @@ export function PagedPickerDrawer<T>({
         {/* 分页条：总数 + 页码居左，前后翻页居右（无匹配时整条隐藏） */}
         {filtered.length > 0 && (
           <div className="mt-2.5 flex shrink-0 items-center justify-between border-t border-line pt-2.5">
-            <span className="text-[11.5px] text-inksoft">
+            <span className="text-[calc(11.5px*var(--ui-scale))] text-inksoft">
               共 {filtered.length} 项 · 第 {safePage + 1} / {pages} 页
             </span>
             <div className="flex items-center gap-1">

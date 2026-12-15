@@ -21,7 +21,16 @@ import type {
   ToolInfo,
   TreeNode,
 } from "./types";
-import { applyThemeMode, applyAccentColor, resolveAccentColor, DEFAULT_ACCENT_KEY, type ThemeMode } from "./theme";
+import {
+  applyThemeMode,
+  applyAccentColor,
+  resolveAccentColor,
+  applyUiScale,
+  resolveUiScale,
+  DEFAULT_ACCENT_KEY,
+  DEFAULT_UI_SCALE_KEY,
+  type ThemeMode,
+} from "./theme";
 import { randomNodeIcon } from "./lib/node-icons";
 import { TREE_SORTS, type TreeSort } from "./lib/tree";
 
@@ -128,6 +137,8 @@ interface AppState {
   themeMode: ThemeMode;
   /** 主题色 key（theme.ts 的 ACCENT_COLOR_OPTIONS；写入 --c-primary，按钮/选中/悬浮色随之派生） */
   accentColor: string;
+  /** 界面大小 key（theme.ts 的 UI_SCALE_OPTIONS；写入 --ui-scale，全站字号/emoji 整体缩放） */
+  uiScale: string;
   /** 资源树目录斑马纹开关（设置 → 外观；持久化到 settings 表 key=tree_zebra，默认关） */
   treeZebra: boolean;
   /** 资源树排序方式（栏头排序按钮；持久化到 settings 表 key=tree_sort，默认手动拖拽顺序） */
@@ -224,6 +235,12 @@ interface AppState {
    * key 必须是 theme.ts ACCENT_COLOR_OPTIONS 中的项；未知 key 回退默认天蓝。
    */
   setAccentColor: (key: string) => Promise<void>;
+
+  /**
+   * 切换界面大小（持久化到 settings 表 key=ui_scale）。
+   * 系数写入根元素 --ui-scale，改变全站字号 / emoji 尺寸；未知 key 回退标准档。
+   */
+  setUiScale: (key: string) => Promise<void>;
 
   /**
    * 切换资源树目录斑马纹（持久化到 settings 表 key=tree_zebra，"1"/"0"）。
@@ -410,6 +427,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   /* 主题 */
   themeMode: "light",
   accentColor: DEFAULT_ACCENT_KEY,
+  uiScale: DEFAULT_UI_SCALE_KEY,
   treeZebra: false,
   treeSort: "default",
   callTimeoutSecs: DEFAULT_CALL_TIMEOUT_SECS,
@@ -457,6 +475,10 @@ export const useAppStore = create<AppState>((set, get) => ({
       const accentRaw = map["accent_color"] ?? "";
       const accentColor = resolveAccentColor(accentRaw) ? accentRaw : DEFAULT_ACCENT_KEY;
       applyAccentColor(resolveAccentColor(accentColor));
+      // 界面大小恢复：未设置 / 未知 key 归一到标准档
+      const uiScaleRaw = map["ui_scale"] ?? "";
+      const uiScale = resolveUiScale(uiScaleRaw) ? uiScaleRaw : DEFAULT_UI_SCALE_KEY;
+      applyUiScale(resolveUiScale(uiScale));
       const toolParams = JSON.parse(map["tool_params"] || "{}") as Record<string, string>;
       const cases = JSON.parse(map["tool_cases"] || "{}") as Record<string, ParamCase[]>;
       const callTimeoutSecs = clampCallTimeoutSecs(map["call_timeout_secs"]);
@@ -465,7 +487,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       const treeSort = TREE_SORTS.includes(map["tree_sort"] as TreeSort)
         ? (map["tree_sort"] as TreeSort)
         : "default";
-      set({ themeMode: mode, accentColor, treeZebra, treeSort, settings: map, toolParams, cases, callTimeoutSecs });
+      set({ themeMode: mode, accentColor, uiScale, treeZebra, treeSort, settings: map, toolParams, cases, callTimeoutSecs });
     } catch {
       /* 后端未就绪时用默认值 */
     }
@@ -503,6 +525,13 @@ export const useAppStore = create<AppState>((set, get) => ({
     applyAccentColor(resolveAccentColor(key));
     set({ accentColor: resolveAccentColor(key) ? key : DEFAULT_ACCENT_KEY });
     await api.saveSetting("accent_color", key).catch(() => {});
+  },
+
+  async setUiScale(key) {
+    const valid = resolveUiScale(key) != null;
+    applyUiScale(resolveUiScale(valid ? key : DEFAULT_UI_SCALE_KEY));
+    set({ uiScale: valid ? key : DEFAULT_UI_SCALE_KEY });
+    await api.saveSetting("ui_scale", valid ? key : DEFAULT_UI_SCALE_KEY).catch(() => {});
   },
 
   async setTreeZebra(on) {

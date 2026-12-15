@@ -80,7 +80,7 @@ export function ResultPane() {
               <span className="flex items-center gap-1">
                 <History size={12} /> 历史
                 {history.length > 0 && (
-                  <span className="rounded-full bg-panel2 px-1 text-[10px] text-inksoft">
+                  <span className="rounded-full bg-panel2 px-1 text-[calc(10px*var(--ui-scale))] text-inksoft">
                     {history.length}
                   </span>
                 )}
@@ -90,7 +90,7 @@ export function ResultPane() {
               <span className="flex items-center gap-1">
                 <Star size={12} /> 收藏
                 {stars.length > 0 && (
-                  <span className="rounded-full bg-panel2 px-1 text-[10px] text-inksoft">
+                  <span className="rounded-full bg-panel2 px-1 text-[calc(10px*var(--ui-scale))] text-inksoft">
                     {stars.length}
                   </span>
                 )}
@@ -122,7 +122,7 @@ export function ResultPane() {
       </div>
 
       {running && (
-        <div className="flex items-center gap-2 border-b border-line bg-primarysoft px-3 py-1.5 text-[12px] text-primarystrong">
+        <div className="flex items-center gap-2 border-b border-line bg-primarysoft px-3 py-1.5 text-[calc(12px*var(--ui-scale))] text-primarystrong">
           <Loader2 size={13} className="animate-spin" /> 正在调用工具…
           <Tooltip content="取消本次调用（结果面板会记一条已取消）">
             <button
@@ -265,7 +265,7 @@ function HistoryPanel({ onExpand }: { onExpand: (entry: HistoryEntry) => void })
             <button
               key={key}
               onClick={() => setScope(key)}
-              className={`flex-1 px-2 py-1 text-[11.5px] transition-colors ${
+              className={`flex-1 px-2 py-1 text-[calc(11.5px*var(--ui-scale))] transition-colors ${
                 scope === key
                   ? "bg-primarysoft text-primarystrong"
                   : "text-inksoft hover:bg-hover"
@@ -320,7 +320,7 @@ function HistoryPanel({ onExpand }: { onExpand: (entry: HistoryEntry) => void })
 
         {/* 动态加载状态行 */}
         {(loadingHistory || hasMoreHistory) && history.length > 0 && (
-          <div className="py-2 text-center text-[11px] text-inksoft/60">
+          <div className="py-2 text-center text-[calc(11px*var(--ui-scale))] text-inksoft/60">
             {loadingHistory ? (
               <span className="inline-flex items-center gap-1">
                 <Loader2 size={12} className="animate-spin" /> 正在加载更早的记录…
@@ -408,7 +408,7 @@ function StarPanel({ onExpand }: { onExpand: (entry: HistoryEntry) => void }) {
         {stars.length === 0 && (
           <div className="pb-2 text-center">
             <button
-              className="text-[11px] text-inksoft/60 underline-offset-2 hover:underline"
+              className="text-[calc(11px*var(--ui-scale))] text-inksoft/60 underline-offset-2 hover:underline"
               onClick={() => void loadStars()}
             >
               刷新收藏列表
@@ -458,7 +458,7 @@ function EntrySummary({
     >
       <div className="flex items-center gap-1.5">
         {/* 编号 = 落库自增 id：最新最大、跨会话稳定（新调用在落盘返回前暂缺不显示） */}
-        <span className="shrink-0 font-mono text-[10.5px] text-inksoft/70">
+        <span className="shrink-0 font-mono text-[calc(10.5px*var(--ui-scale))] text-inksoft/70">
           {entry.id != null ? `#${entry.id}` : ""}
         </span>
         {entry.is_error ? (
@@ -466,7 +466,7 @@ function EntrySummary({
         ) : (
           <Check size={13} className="shrink-0 text-ok" />
         )}
-        <span className="min-w-0 flex-1 truncate font-mono text-[12.5px] font-medium">
+        <span className="min-w-0 flex-1 truncate font-mono text-[calc(12.5px*var(--ui-scale))] font-medium">
           {entry.tool_name}
         </span>
         {/* 星标：收藏/取消（停止冒泡，不触发展开切换） */}
@@ -482,10 +482,10 @@ function EntrySummary({
         >
           <Star size={12} className={starred ? "fill-current" : ""} />
         </button>
-        <span className="shrink-0 text-[10.5px] text-inksoft/70">{entry.timestamp}</span>
-        <span className="shrink-0 text-[10.5px] text-inksoft">{entry.duration_ms}ms</span>
+        <span className="shrink-0 text-[calc(10.5px*var(--ui-scale))] text-inksoft/70">{entry.timestamp}</span>
+        <span className="shrink-0 text-[calc(10.5px*var(--ui-scale))] text-inksoft">{entry.duration_ms}ms</span>
       </div>
-      <div className="mt-0.5 truncate text-[11px] text-inksoft">
+      <div className="mt-0.5 truncate text-[calc(11px*var(--ui-scale))] text-inksoft">
         {serverName} · {entry.arguments || "{}"}
       </div>
     </div>
@@ -506,7 +506,7 @@ function ViewToggle({
 }) {
   return (
     <button
-      className={`flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] transition-colors ${
+      className={`flex items-center gap-1 rounded px-1.5 py-0.5 text-[calc(11px*var(--ui-scale))] transition-colors ${
         active ? "bg-primarysoft text-primarystrong" : "text-inksoft hover:bg-hover hover:text-ink"
       }`}
       onClick={onClick}
@@ -529,7 +529,7 @@ function TabBtn({
 }) {
   return (
     <button
-      className={`flex items-center gap-1 px-2.5 py-1 text-[12px] font-medium transition-colors ${
+      className={`flex items-center gap-1 px-2.5 py-1 text-[calc(12px*var(--ui-scale))] font-medium transition-colors ${
         active ? "bg-primarysoft text-primarystrong" : "text-inksoft hover:bg-hover"
       }`}
       onClick={onClick}
@@ -622,7 +622,7 @@ function HeaderRowsView({
   revealSecrets?: boolean;
 }) {
   return (
-    <div className="max-h-[132px] overflow-y-auto py-2 font-mono text-[12px] leading-relaxed">
+    <div className="max-h-[132px] overflow-y-auto py-2 font-mono text-[calc(12px*var(--ui-scale))] leading-relaxed">
       {rows.map(([k, v, sensitive]) => {
         const masked = sensitive && !revealSecrets;
         return (
@@ -665,7 +665,7 @@ function CollapsibleSection({
         className="flex h-7 cursor-pointer select-none items-center justify-between bg-panel2/60 pl-2.5 pr-1"
         onClick={() => setOpen((v) => !v)}
       >
-        <span className="flex items-center gap-1 text-[10.5px] font-semibold tracking-wide text-inksoft/80">
+        <span className="flex items-center gap-1 text-[calc(10.5px*var(--ui-scale))] font-semibold tracking-wide text-inksoft/80">
           <ChevronUp
             size={12}
             className={`shrink-0 text-inksoft transition-transform duration-200 ${open ? "" : "rotate-180"}`}
@@ -727,7 +727,7 @@ function ResponseBody({
     return view === "tree" ? (
       <JsonNode value={structured} />
     ) : (
-      <pre className="whitespace-pre-wrap break-all font-mono text-[12px] leading-relaxed selectable">
+      <pre className="whitespace-pre-wrap break-all font-mono text-[calc(12px*var(--ui-scale))] leading-relaxed selectable">
         {JSON.stringify(structured, null, 2)}
       </pre>
     );
@@ -736,7 +736,7 @@ function ResponseBody({
     <JsonNode value={parsed} />
   ) : (
     <pre
-      className={`whitespace-pre-wrap break-all font-mono text-[12px] leading-relaxed selectable ${
+      className={`whitespace-pre-wrap break-all font-mono text-[calc(12px*var(--ui-scale))] leading-relaxed selectable ${
         result.is_error ? "text-err" : ""
       }`}
     >
@@ -826,7 +826,7 @@ function ResultCard({
         onClick={() => setCollapsed((v) => !v)}
         title={collapsed ? "展开详情" : undefined}
       >
-        <div className="flex min-w-0 items-center gap-2 text-[11.5px]">
+        <div className="flex min-w-0 items-center gap-2 text-[calc(11.5px*var(--ui-scale))]">
           <ChevronUp
             size={13}
             className={`shrink-0 text-inksoft transition-transform duration-200 ${collapsed ? "rotate-180" : ""}`}
@@ -909,7 +909,7 @@ function ResultCard({
             title="请求 · 入参"
             right={<CopyBtn state={argsCopyState} title="复制入参 JSON" onCopy={copyArgs} />}
           >
-            <pre className="max-h-[120px] overflow-y-auto whitespace-pre-wrap break-all px-2.5 py-2 font-mono text-[12px] leading-relaxed text-inksoft selectable">
+            <pre className="max-h-[120px] overflow-y-auto whitespace-pre-wrap break-all px-2.5 py-2 font-mono text-[calc(12px*var(--ui-scale))] leading-relaxed text-inksoft selectable">
               {formattedArgs}
             </pre>
           </CollapsibleSection>
@@ -975,12 +975,12 @@ function RequestPanel({ formattedArgs, curl, curlHint, requestHeaders, sensitive
   return (
     <div className="flex min-h-0 min-w-0 flex-col border-r border-line">
       <div className="flex h-8 shrink-0 items-center justify-between gap-1 border-b border-line bg-panel2/60 pl-3 pr-1.5">
-        <span className="text-[11px] font-semibold tracking-wide text-inksoft/80">
+        <span className="text-[calc(11px*var(--ui-scale))] font-semibold tracking-wide text-inksoft/80">
           请求 · 入参
         </span>
         <div className="flex shrink-0 items-center gap-0.5">
           <button
-            className="flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] text-inksoft transition-colors hover:bg-hover hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex items-center gap-1 rounded px-1.5 py-0.5 text-[calc(11px*var(--ui-scale))] text-inksoft transition-colors hover:bg-hover hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
             title={curl ? "复制为 cURL（含请求头明文，注意粘贴场合）" : curlHint ?? "无法生成 cURL"}
             disabled={!curl}
             onClick={() => curl && void copyCurlText(curl)}
@@ -1005,7 +1005,7 @@ function RequestPanel({ formattedArgs, curl, curlHint, requestHeaders, sensitive
       {headerRows.length > 0 && (
         <div className="shrink-0 border-b border-line">
           <div className="flex h-7 items-center justify-between bg-panel2/60 pl-3 pr-1.5">
-            <span className="text-[10.5px] font-semibold tracking-wide text-inksoft/80">
+            <span className="text-[calc(10.5px*var(--ui-scale))] font-semibold tracking-wide text-inksoft/80">
               请求 · 请求头
             </span>
             <CopyBtn
@@ -1020,7 +1020,7 @@ function RequestPanel({ formattedArgs, curl, curlHint, requestHeaders, sensitive
         </div>
       )}
       <div className="flex-1 overflow-y-auto p-3">
-        <pre className="whitespace-pre-wrap break-all font-mono text-[12px] leading-relaxed text-inksoft selectable">
+        <pre className="whitespace-pre-wrap break-all font-mono text-[calc(12px*var(--ui-scale))] leading-relaxed text-inksoft selectable">
           {formattedArgs}
         </pre>
       </div>
@@ -1052,7 +1052,7 @@ function ResponsePanel({ result, structured }: ResponsePanelProps) {
   return (
     <div className="flex min-h-0 min-w-0 flex-col">
       <div className="flex h-8 shrink-0 items-center gap-0.5 border-b border-line bg-panel2/60 pl-3 pr-1.5">
-        <span className="mr-auto text-[11px] font-semibold tracking-wide text-inksoft/80">
+        <span className="mr-auto text-[calc(11px*var(--ui-scale))] font-semibold tracking-wide text-inksoft/80">
           响应
         </span>
         {structured !== null && (
@@ -1166,15 +1166,15 @@ function ResultDrawer({ entry, onClose }: { entry: HistoryEntry; onClose: () => 
           ) : (
             <span className="chip bg-ok/10 text-ok">成功</span>
           )}
-          <span className="truncate font-mono text-[13px] font-medium text-ink">
+          <span className="truncate font-mono text-[calc(13px*var(--ui-scale))] font-medium text-ink">
             {entry.tool_name}
           </span>
-          <span className="shrink-0 text-[11px] text-inksoft">{serverName}</span>
-          <span className="shrink-0 font-mono text-[10.5px] text-inksoft/70">
+          <span className="shrink-0 text-[calc(11px*var(--ui-scale))] text-inksoft">{serverName}</span>
+          <span className="shrink-0 font-mono text-[calc(10.5px*var(--ui-scale))] text-inksoft/70">
             {entry.id != null ? `#${entry.id}` : ""}
           </span>
-          <span className="shrink-0 text-[11px] text-inksoft">{entry.duration_ms} ms</span>
-          <span className="hidden shrink-0 text-[11px] text-inksoft/70 sm:inline">
+          <span className="shrink-0 text-[calc(11px*var(--ui-scale))] text-inksoft">{entry.duration_ms} ms</span>
+          <span className="hidden shrink-0 text-[calc(11px*var(--ui-scale))] text-inksoft/70 sm:inline">
             {entry.timestamp}
           </span>
           <span className="flex-1" />
@@ -1242,13 +1242,13 @@ function LogPanel({ open, toggle }: LogPanelProps) {
   return (
     <div className="shrink-0 border-t border-line">
       <button
-        className="flex h-8 w-full items-center justify-between px-3 text-[12px] text-inksoft transition-colors hover:text-ink"
+        className="flex h-8 w-full items-center justify-between px-3 text-[calc(12px*var(--ui-scale))] text-inksoft transition-colors hover:text-ink"
         onClick={toggle}
       >
         <span className="flex items-center gap-1.5">
           <ScrollText size={13} /> 日志{serverName ? ` · ${serverName}` : ""}
           {visibleLogs.length > 0 && (
-            <span className="chip bg-panel2 text-[10px] text-inksoft">{visibleLogs.length}</span>
+            <span className="chip bg-panel2 text-[calc(10px*var(--ui-scale))] text-inksoft">{visibleLogs.length}</span>
           )}
         </span>
         <ChevronUp size={14} className={`transition-transform duration-200 ${open ? "" : "rotate-180"}`} />
@@ -1256,14 +1256,14 @@ function LogPanel({ open, toggle }: LogPanelProps) {
       {open && (
         <div className="anim-fade-in max-h-44 overflow-y-auto border-t border-line px-3 py-1.5">
           {visibleLogs.length === 0 ? (
-            <div className="py-2 text-[11.5px] text-inksoft/60">
+            <div className="py-2 text-[calc(11.5px*var(--ui-scale))] text-inksoft/60">
               暂无日志。Git 同步、连接失败等操作的记录会显示在这里（仅保留在本会话内存中）。
             </div>
           ) : (
             <>
               <div className="mb-1 flex justify-end">
                 <button
-                  className="rounded px-1.5 py-0.5 text-[11px] text-inksoft hover:bg-hover hover:text-err"
+                  className="rounded px-1.5 py-0.5 text-[calc(11px*var(--ui-scale))] text-inksoft hover:bg-hover hover:text-err"
                   title="清空全部日志"
                   onClick={clearLogs}
                 >
@@ -1271,7 +1271,7 @@ function LogPanel({ open, toggle }: LogPanelProps) {
                 </button>
               </div>
               {visibleLogs.map((l, i) => (
-                <div key={i} className="flex items-start gap-2 py-0.5 font-mono text-[11.5px] leading-relaxed selectable">
+                <div key={i} className="flex items-start gap-2 py-0.5 font-mono text-[calc(11.5px*var(--ui-scale))] leading-relaxed selectable">
                   <span className="shrink-0 text-inksoft/50">{l.time}</span>
                   <span className={`mt-[5px] h-1.5 w-1.5 shrink-0 rounded-full ${dotCls[l.level]}`} />
                   <span className={`break-all ${levelCls[l.level]}`}>{l.message}</span>

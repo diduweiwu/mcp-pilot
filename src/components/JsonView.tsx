@@ -38,8 +38,8 @@ function Leaf({
 }) {
   return (
     <div className="flex items-baseline gap-1.5 py-[1px] leading-snug">
-      {name !== undefined && <span className="font-mono text-[12px] text-primarystrong">{name}:</span>}
-      <span className={`font-mono text-[12px] break-all ${cls}`} title={title}>
+      {name !== undefined && <span className="font-mono text-[calc(12px*var(--ui-scale))] text-primarystrong">{name}:</span>}
+      <span className={`font-mono text-[calc(12px*var(--ui-scale))] break-all ${cls}`} title={title}>
         {text}
       </span>
     </div>
@@ -66,10 +66,10 @@ function StringLeaf({ name, value }: { name?: string; value: string }) {
   return (
     <div className="group flex items-start gap-1.5 py-[1px] leading-snug">
       {name !== undefined && (
-        <span className="shrink-0 font-mono text-[12px] text-primarystrong">{name}:</span>
+        <span className="shrink-0 font-mono text-[calc(12px*var(--ui-scale))] text-primarystrong">{name}:</span>
       )}
       <span
-        className="min-w-0 flex-1 cursor-pointer font-mono text-[12px] break-all text-ok selectable"
+        className="min-w-0 flex-1 cursor-pointer font-mono text-[calc(12px*var(--ui-scale))] break-all text-ok selectable"
         title={expanded ? "点击收起" : "点击展开完整内容"}
         onClick={() => setExpanded((v) => !v)}
       >
@@ -124,8 +124,8 @@ function Collapsible({
         ) : (
           <ChevronRight size={12} className="shrink-0 text-inksoft" />
         )}
-        {name !== undefined && <span className="font-mono text-[12px] text-primarystrong">{name}:</span>}
-        <span className="font-mono text-[12px] text-inksoft">
+        {name !== undefined && <span className="font-mono text-[calc(12px*var(--ui-scale))] text-primarystrong">{name}:</span>}
+        <span className="font-mono text-[calc(12px*var(--ui-scale))] text-inksoft">
           {braceOpen}
           {!open && <>…{braceClose} <span className="text-inksoft/60">({entries.length} 项)</span></>}
         </span>
@@ -135,7 +135,7 @@ function Collapsible({
           {entries.map(([k, v]) => (
             <JsonNode key={k} name={k} value={v} depth={depth + 1} />
           ))}
-          <div className="font-mono text-[12px] text-inksoft">{braceClose}</div>
+          <div className="font-mono text-[calc(12px*var(--ui-scale))] text-inksoft">{braceClose}</div>
         </div>
       )}
     </div>

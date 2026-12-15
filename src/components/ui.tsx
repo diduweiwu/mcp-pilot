@@ -150,7 +150,7 @@ export function Modal({
         style={{ maxWidth: width, ...(height ? { height } : {}) }}
       >
         <div className="flex items-center justify-between border-b border-line px-4 py-3">
-          <div className="text-[14px] font-semibold">{title}</div>
+          <div className="text-[calc(14px*var(--ui-scale))] font-semibold">{title}</div>
           <button
             className="rounded p-1 text-inksoft hover:bg-hover hover:text-ink"
             onClick={requestClose}
@@ -216,7 +216,7 @@ export function ConfirmDialog({
         </>
       }
     >
-      <p className="text-[13px] leading-relaxed text-inksoft">{message}</p>
+      <p className="text-[calc(13px*var(--ui-scale))] leading-relaxed text-inksoft">{message}</p>
     </Modal>
   );
 }
@@ -260,7 +260,7 @@ export function EmptyState({
           </div>
         )}
         <div className="absolute inset-x-0 top-[48px] flex justify-center">
-          <div className="max-w-[260px] text-[13px] leading-relaxed text-inksoft">{text}</div>
+          <div className="max-w-[260px] text-[calc(13px*var(--ui-scale))] leading-relaxed text-inksoft">{text}</div>
         </div>
       </div>
       {children}
@@ -523,7 +523,7 @@ export function MenuItem({
 }) {
   return (
     <button
-      className={`flex w-full items-center gap-2 px-3 py-1.5 text-left text-[13px] hover:bg-hover ${
+      className={`flex w-full items-center gap-2 px-3 py-1.5 text-left text-[calc(13px*var(--ui-scale))] hover:bg-hover ${
         danger ? "text-err" : "text-ink"
       }`}
       onClick={onClick}
@@ -672,7 +672,7 @@ export function Tooltip({
             style={{ position: "fixed", top: pos.top, left: pos.left, zIndex: 45 }}
             className={`${
               side === "top" ? "anim-pop-up" : "anim-pop-in"
-            } pointer-events-none w-max max-w-[320px] whitespace-pre-wrap rounded-md border border-line bg-panel px-2.5 py-1.5 text-[11.5px] leading-relaxed text-ink shadow-lg`}
+            } pointer-events-none w-max max-w-[320px] whitespace-pre-wrap rounded-md border border-line bg-panel px-2.5 py-1.5 text-[calc(11.5px*var(--ui-scale))] leading-relaxed text-ink shadow-lg`}
           >
             {content}
           </span>,
@@ -799,7 +799,7 @@ export function Drawer({
         }}
       >
         <div className="flex h-11 shrink-0 items-center justify-between border-b border-line pl-4 pr-2.5">
-          <div className="min-w-0 truncate text-[14px] font-semibold">{title}</div>
+          <div className="min-w-0 truncate text-[calc(14px*var(--ui-scale))] font-semibold">{title}</div>
           <button
             className="rounded p-1.5 text-inksoft hover:bg-hover hover:text-ink"
             onClick={requestClose}
@@ -957,7 +957,7 @@ function SearchSelectPanel({
           className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-inksoft"
         />
         <input
-          className="field h-6 !py-0 pl-7 text-[12px]"
+          className="field h-6 !py-0 pl-7 text-[calc(12px*var(--ui-scale))]"
           autoFocus
           placeholder="输入关键字过滤…"
           value={kw}
@@ -973,13 +973,13 @@ function SearchSelectPanel({
       {/* 选项列表 */}
       <div className="overflow-y-auto py-1" style={{ maxHeight: pos.listMaxHeight }}>
         {filtered.length === 0 ? (
-          <div className="px-3 py-2 text-[12px] text-inksoft">无匹配的选项</div>
+          <div className="px-3 py-2 text-[calc(12px*var(--ui-scale))] text-inksoft">无匹配的选项</div>
         ) : (
           filtered.map((o) => (
             <button
               key={o.value}
               type="button"
-              className="flex w-full items-center gap-2 truncate px-3 py-1.5 text-left font-mono text-[12px] text-ink hover:bg-hover"
+              className="flex w-full items-center gap-2 truncate px-3 py-1.5 text-left font-mono text-[calc(12px*var(--ui-scale))] text-ink hover:bg-hover"
               title={o.label}
               onClick={() => {
                 onSelect(o.value);
@@ -1103,7 +1103,7 @@ export function SearchSelect({
       {/* 触发按钮：复用 .field 外观（与原 <select> 视觉一致）+ 旋转箭头 */}
       <button
         type="button"
-        className={`field flex h-7 w-full items-center justify-between gap-1.5 !py-0 text-left text-[12px] disabled:cursor-default disabled:opacity-60 ${buttonClassName}`}
+        className={`field flex h-7 w-full items-center justify-between gap-1.5 !py-0 text-left text-[calc(12px*var(--ui-scale))] disabled:cursor-default disabled:opacity-60 ${buttonClassName}`}
         style={resolvedWidth !== undefined ? { width: resolvedWidth } : undefined}
         disabled={options.length === 0}
         onClick={() => (open ? close() : setOpen(true))}

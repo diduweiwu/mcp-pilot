@@ -229,12 +229,12 @@ export function ParamPane() {
           </div>
         )}
         {jsonError && (
-          <div className="mt-2 rounded-md border border-warn/40 bg-warn/10 px-2.5 py-1.5 text-[12px] text-warn">
+          <div className="mt-2 rounded-md border border-warn/40 bg-warn/10 px-2.5 py-1.5 text-[calc(12px*var(--ui-scale))] text-warn">
             {jsonError}
           </div>
         )}
         {tool.description && (
-          <div className="mt-3 rounded-md bg-panel2 p-2.5 text-[12px] leading-relaxed text-inksoft selectable">
+          <div className="mt-3 rounded-md bg-panel2 p-2.5 text-[calc(12px*var(--ui-scale))] leading-relaxed text-inksoft selectable">
             {tool.description}
           </div>
         )}
@@ -262,7 +262,7 @@ export function ParamPane() {
         width={520}
       >
         {myCases.length === 0 ? (
-          <p className="py-8 text-center text-[13px] leading-relaxed text-inksoft">
+          <p className="py-8 text-center text-[calc(13px*var(--ui-scale))] leading-relaxed text-inksoft">
             还没有保存的 Case。
             <br />
             填写参数后点击底部 <BookmarkPlus size={13} className="inline align-[-2px]" /> 按钮即可把当前参数保存为 Case。
@@ -272,13 +272,13 @@ export function ParamPane() {
             {myCases.map((c) => (
               <div key={c.name} className="rounded-md border border-line bg-panel2/50 p-2.5">
                 <div className="flex items-center gap-2">
-                  <span className="min-w-0 truncate font-mono text-[12.5px] font-medium text-ink">
+                  <span className="min-w-0 truncate font-mono text-[calc(12.5px*var(--ui-scale))] font-medium text-ink">
                     {c.name}
                   </span>
-                  <span className="shrink-0 text-[10.5px] text-inksoft/70">保存于 {c.saved_at}</span>
+                  <span className="shrink-0 text-[calc(10.5px*var(--ui-scale))] text-inksoft/70">保存于 {c.saved_at}</span>
                   <span className="flex-1" />
                   <button
-                    className="btn-ghost h-6 shrink-0 !px-2 text-[11px]"
+                    className="btn-ghost h-6 shrink-0 !px-2 text-[calc(11px*var(--ui-scale))]"
                     title="带入该 Case 的参数"
                     onClick={() => {
                       applyCase(c.args);
@@ -288,14 +288,14 @@ export function ParamPane() {
                     带入
                   </button>
                   <button
-                    className="h-6 shrink-0 rounded px-2 text-[11px] text-inksoft transition-colors hover:bg-err/10 hover:text-err"
+                    className="h-6 shrink-0 rounded px-2 text-[calc(11px*var(--ui-scale))] text-inksoft transition-colors hover:bg-err/10 hover:text-err"
                     title="删除该 Case"
                     onClick={() => paramKey && void deleteParamCase(paramKey, c.name)}
                   >
                     删除
                   </button>
                 </div>
-                <div className="mt-1 truncate font-mono text-[11px] text-inksoft" title={c.args}>
+                <div className="mt-1 truncate font-mono text-[calc(11px*var(--ui-scale))] text-inksoft" title={c.args}>
                   {c.args}
                 </div>
               </div>
@@ -330,7 +330,7 @@ function PaneHeader({
   return (
     <div className="flex h-9 shrink-0 items-center justify-between border-b border-line px-3">
       <div className="flex min-w-0 items-center">
-        <span className="truncate text-[12px] font-semibold text-inksoft">{title}</span>
+        <span className="truncate text-[calc(12px*var(--ui-scale))] font-semibold text-inksoft">{title}</span>
       </div>
       <div className="flex shrink-0 items-center gap-1">
         {tool && (
@@ -370,7 +370,7 @@ function ModeBtn({
 }) {
   return (
     <button
-      className={`flex items-center gap-1 px-2 py-1 text-[11.5px] transition-colors ${
+      className={`flex items-center gap-1 px-2 py-1 text-[calc(11.5px*var(--ui-scale))] transition-colors ${
         active ? "bg-primarysoft text-primarystrong" : "text-inksoft hover:bg-hover"
       }`}
       onClick={onClick}
@@ -557,7 +557,7 @@ function ParamFooter({
                 <Tooltip content="查看全部 Case，可带入或删除" side="top">
                   <button
                     type="button"
-                    className="btn-ghost h-8 shrink-0 gap-1 !px-2 text-[11.5px]"
+                    className="btn-ghost h-8 shrink-0 gap-1 !px-2 text-[calc(11.5px*var(--ui-scale))]"
                     aria-label="管理 Case"
                     onClick={onOpenCaseMgr}
                   >

@@ -171,7 +171,7 @@ export function EnvironmentManageDrawer({ open, onClose }: Props) {
         escClose={deleteTarget == null}
         footer={
           <>
-            <p className="mr-auto text-[11px] leading-relaxed text-inksoft/80">
+            <p className="mr-auto text-[calc(11px*var(--ui-scale))] leading-relaxed text-inksoft/80">
               值中以 <span className="font-mono text-primarystrong">{"{{变量名}}"}</span>
               引用（连接时按顶栏切换的当前环境替换）；保存后对新连接生效，已建立的连接需重新连接。
             </p>
@@ -188,8 +188,8 @@ export function EnvironmentManageDrawer({ open, onClose }: Props) {
           {/* 左栏：环境列表（白底 + 竖向分割线与右栏分隔） */}
           <div className="flex w-[210px] shrink-0 flex-col border-r border-line pr-2">
             <div className="flex items-center justify-between px-2 pb-1">
-              <span className="text-[11px] font-medium text-inksoft/70">环境</span>
-              <span className="text-[11px] text-inksoft/50">{draft.length}</span>
+              <span className="text-[calc(11px*var(--ui-scale))] font-medium text-inksoft/70">环境</span>
+              <span className="text-[calc(11px*var(--ui-scale))] text-inksoft/50">{draft.length}</span>
             </div>
             <div className="min-h-0 flex-1 space-y-0.5 overflow-y-auto">
               {draft.map((e, i) => {
@@ -200,7 +200,7 @@ export function EnvironmentManageDrawer({ open, onClose }: Props) {
                       /* 重命名内联输入 */
                       <span className="flex items-center gap-1 px-1 py-0.5">
                         <input
-                          className="field !py-1 text-[12.5px]"
+                          className="field !py-1 text-[calc(12.5px*var(--ui-scale))]"
                           autoFocus
                           value={renameValue}
                           onChange={(ev) => setRenameValue(ev.target.value)}
@@ -219,14 +219,14 @@ export function EnvironmentManageDrawer({ open, onClose }: Props) {
                           <Check size={13} />
                         </button>
                         {renameConflict && (
-                          <span className="absolute -bottom-3.5 left-2 text-[10px] text-err">
+                          <span className="absolute -bottom-3.5 left-2 text-[calc(10px*var(--ui-scale))] text-err">
                             与其他环境重名
                           </span>
                         )}
                       </span>
                     ) : (
                       <button
-                        className={`flex w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-left text-[12.5px] transition-colors ${
+                        className={`flex w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-left text-[calc(12.5px*var(--ui-scale))] transition-colors ${
                           active
                             ? "bg-panel2 text-ink"
                             : "text-inksoft hover:bg-hover hover:text-ink"
@@ -273,7 +273,7 @@ export function EnvironmentManageDrawer({ open, onClose }: Props) {
                 );
               })}
               {draft.length === 0 && !creating && (
-                <p className="px-2 py-3 text-[11.5px] leading-relaxed text-inksoft/70">
+                <p className="px-2 py-3 text-[calc(11.5px*var(--ui-scale))] leading-relaxed text-inksoft/70">
                   还没有环境，点击下方「新建环境」创建。
                 </p>
               )}
@@ -283,7 +283,7 @@ export function EnvironmentManageDrawer({ open, onClose }: Props) {
               {creating ? (
                 <span className="flex items-center gap-1 px-0.5">
                   <input
-                    className="field !py-1 text-[12.5px]"
+                    className="field !py-1 text-[calc(12.5px*var(--ui-scale))]"
                     autoFocus
                     placeholder="环境名，如 dev"
                     value={newName}
@@ -318,7 +318,7 @@ export function EnvironmentManageDrawer({ open, onClose }: Props) {
                 </span>
               ) : (
                 <button
-                  className="flex w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-[12.5px] text-inksoft transition-colors hover:bg-hover hover:text-ink"
+                  className="flex w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-[calc(12.5px*var(--ui-scale))] text-inksoft transition-colors hover:bg-hover hover:text-ink"
                   onClick={() => {
                     setCreating(true);
                     setNewName("");
@@ -329,7 +329,7 @@ export function EnvironmentManageDrawer({ open, onClose }: Props) {
                 </button>
               )}
               {newConflict && (
-                <p className="px-2 pb-1 pt-0.5 text-[10.5px] text-err">已存在同名环境</p>
+                <p className="px-2 pb-1 pt-0.5 text-[calc(10.5px*var(--ui-scale))] text-err">已存在同名环境</p>
               )}
             </div>
           </div>
@@ -339,7 +339,7 @@ export function EnvironmentManageDrawer({ open, onClose }: Props) {
             {cur ? (
               <>
                 <div className="mb-2 flex shrink-0 items-center gap-2">
-                  <span className="truncate text-[14px] font-semibold" title={cur.name}>
+                  <span className="truncate text-[calc(14px*var(--ui-scale))] font-semibold" title={cur.name}>
                     {cur.name}
                   </span>
                   {currentActive === cur.name && (
@@ -362,7 +362,7 @@ export function EnvironmentManageDrawer({ open, onClose }: Props) {
               </>
             ) : (
               <div className="flex flex-1 items-center justify-center">
-                <div className="rounded-md border border-dashed border-line px-6 py-8 text-center text-[12.5px] leading-relaxed text-inksoft/70">
+                <div className="rounded-md border border-dashed border-line px-6 py-8 text-center text-[calc(12.5px*var(--ui-scale))] leading-relaxed text-inksoft/70">
                   在左侧选中一个环境，或新建一个（如 dev / prod），
                   <br />
                   再在 Server 配置里用 <span className="font-mono">{"{{变量名}}"}</span> 引用这里的变量。
@@ -372,7 +372,7 @@ export function EnvironmentManageDrawer({ open, onClose }: Props) {
 
             {/* 保存错误反馈 */}
             {error && (
-              <div className="mt-2 shrink-0 rounded-md border border-err/30 bg-err/10 px-3 py-2 text-[12px] leading-relaxed text-err">
+              <div className="mt-2 shrink-0 rounded-md border border-err/30 bg-err/10 px-3 py-2 text-[calc(12px*var(--ui-scale))] leading-relaxed text-err">
                 {error}
               </div>
             )}

@@ -184,7 +184,7 @@ function SchemaField({
             onClick={() => onChange(!value)}
           >
             <span
-              className={`flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-bold ${
+              className={`flex h-6 w-6 items-center justify-center rounded-full text-[calc(10px*var(--ui-scale))] font-bold ${
                 value ? "bg-primarystrong text-white" : "bg-panel text-inksoft border border-line"
               }`}
             >
@@ -238,7 +238,7 @@ function SchemaField({
               </div>
             ))}
             <button
-              className="flex items-center gap-1 rounded border border-dashed border-line px-2 py-1 text-[12px] text-inksoft hover:border-primary hover:text-primarystrong"
+              className="flex items-center gap-1 rounded border border-dashed border-line px-2 py-1 text-[calc(12px*var(--ui-scale))] text-inksoft hover:border-primary hover:text-primarystrong"
               onClick={() => onChange([...arr, itemType === "boolean" ? true : ""])}
             >
               <Plus size={12} /> 添加一项
@@ -302,10 +302,10 @@ function Row({
         {required ? (
           <span className="ml-1 text-err">*</span>
         ) : (
-          <span className="ml-1 text-[11px] text-inksoft/60">可选</span>
+          <span className="ml-1 text-[calc(11px*var(--ui-scale))] text-inksoft/60">可选</span>
         )}
         {badge && (
-          <span className="ml-auto shrink-0 rounded-full border border-line bg-panel2 px-1.5 text-[10px] leading-4 font-mono font-medium text-inksoft">
+          <span className="ml-auto shrink-0 rounded-full border border-line bg-panel2 px-1.5 text-[calc(10px*var(--ui-scale))] leading-4 font-mono font-medium text-inksoft">
             {badge}
           </span>
         )}
@@ -313,7 +313,7 @@ function Row({
       {children}
       {desc && (
         <div
-          className={`mt-0.5 text-[11px] leading-snug text-inksoft/80 ${
+          className={`mt-0.5 text-[calc(11px*var(--ui-scale))] leading-snug text-inksoft/80 ${
             descExpanded ? "selectable" : "cursor-pointer line-clamp-2"
           }`}
           title={descExpanded ? "点击收起" : desc}
@@ -371,7 +371,7 @@ function JsonSubEdit({
   return (
     <Row label={label} required={required} desc={desc} badge="JSON">
       <GrowTextarea
-        className="field font-mono !text-[12px]"
+        className="field font-mono !text-[calc(12px*var(--ui-scale))]"
         placeholder='例如：{"nested": 1} 或 [1, 2]'
         value={draft}
         onChange={(e) => {
@@ -396,7 +396,7 @@ function JsonSubEdit({
         }}
       />
       {invalid && (
-        <div className="mt-0.5 text-[11px] text-err">
+        <div className="mt-0.5 text-[calc(11px*var(--ui-scale))] text-err">
           JSON 格式有误，补全后才会生效（运行时使用最近一次合法内容）
         </div>
       )}
@@ -416,7 +416,7 @@ export function SchemaForm({
 }) {
   if (resolveType(schema) !== "object" || !schema.properties) {
     return (
-      <div className="text-[12px] leading-relaxed text-inksoft">
+      <div className="text-[calc(12px*var(--ui-scale))] leading-relaxed text-inksoft">
         该工具的入参不是对象类型，请使用「JSON 模式」编辑。
       </div>
     );
@@ -436,7 +436,7 @@ export function SchemaForm({
         />
       ))}
       {Object.keys(schema.properties).length === 0 && (
-        <div className="text-[12px] text-inksoft">该工具无需参数，直接点击「运行」即可。</div>
+        <div className="text-[calc(12px*var(--ui-scale))] text-inksoft">该工具无需参数，直接点击「运行」即可。</div>
       )}
     </div>
   );

@@ -304,7 +304,7 @@ export function ServerFormModal({ parentId, onClose }: Props) {
         <div className="space-y-3.5">
           {/* 反馈区（固定在弹窗顶部）：保存校验错误 */}
           {error && (
-            <div className="flex items-start gap-1.5 rounded-md border border-err/30 bg-err/10 px-3 py-2 text-[12px] leading-relaxed text-err">
+            <div className="flex items-start gap-1.5 rounded-md border border-err/30 bg-err/10 px-3 py-2 text-[calc(12px*var(--ui-scale))] leading-relaxed text-err">
               <AlertCircle size={14} className="mt-0.5 shrink-0" />
               <span className="break-all">{error}</span>
             </div>
@@ -312,7 +312,7 @@ export function ServerFormModal({ parentId, onClose }: Props) {
           {/* 反馈区：连通性测试结果（成功绿 / 失败红） */}
           {testMsg && (
             <div
-              className={`flex items-start gap-1.5 rounded-md border px-3 py-2 text-[12px] leading-relaxed break-all ${
+              className={`flex items-start gap-1.5 rounded-md border px-3 py-2 text-[calc(12px*var(--ui-scale))] leading-relaxed break-all ${
                 testMsg.ok
                   ? "border-ok/30 bg-ok/10 text-ok"
                   : "border-err/30 bg-err/10 text-err"
@@ -337,7 +337,7 @@ export function ServerFormModal({ parentId, onClose }: Props) {
               onChange={(e) => setName(e.target.value)}
             />
             {nameConflict && (
-              <p className="mt-1 text-[11.5px] text-err">
+              <p className="mt-1 text-[calc(11.5px*var(--ui-scale))] text-err">
                 同目录下已存在同名 Server，请换一个别名
               </p>
             )}
@@ -446,7 +446,7 @@ export function ServerFormModal({ parentId, onClose }: Props) {
           )}
 
           {/* 说明（环境变量引用 + 隐私合并为一条，控制弹窗高度）：环境值在顶栏「环境」中管理，这里只做引用 */}
-          <div className="flex items-start gap-1.5 rounded-md bg-panel2 p-2.5 text-[12px] leading-relaxed text-inksoft">
+          <div className="flex items-start gap-1.5 rounded-md bg-panel2 p-2.5 text-[calc(12px*var(--ui-scale))] leading-relaxed text-inksoft">
             <Info size={14} className="mt-0.5 shrink-0" />
             <span>
               值中可用
@@ -473,14 +473,14 @@ export function ServerFormModal({ parentId, onClose }: Props) {
                   !isImeComposing(e) && e.key === "Enter" && (e.target as HTMLInputElement).blur()
                 }
               />
-              <p className="mt-1 text-[11px] leading-snug text-inksoft/70">
+              <p className="mt-1 text-[calc(11px*var(--ui-scale))] leading-snug text-inksoft/70">
                 实际生效取本值与 设置 → 调用 中全局值的较大者。
               </p>
             </div>
             <div>
               <label className="label">启用状态</label>
               <button
-                className={`btn-ghost h-[34px] w-full ${cfg.enabled ? "!text-ok" : "!text-inksoft"}`}
+                className={`btn-ghost h-[calc(34px*var(--ui-scale))] w-full ${cfg.enabled ? "!text-ok" : "!text-inksoft"}`}
                 onClick={() => patch({ enabled: !cfg.enabled })}
               >
                 {cfg.enabled ? "已启用" : "已停用"}
@@ -524,10 +524,10 @@ function Radio({
           : "border-line hover:border-inksoft/40 hover:bg-hover"
       }`}
     >
-      <div className={`text-[13px] font-medium ${checked ? "text-primarystrong" : ""}`}>
+      <div className={`text-[calc(13px*var(--ui-scale))] font-medium ${checked ? "text-primarystrong" : ""}`}>
         {label}
       </div>
-      <div className="mt-0.5 text-[11px] text-inksoft">{desc}</div>
+      <div className="mt-0.5 text-[calc(11px*var(--ui-scale))] text-inksoft">{desc}</div>
     </button>
   );
 }

@@ -379,7 +379,7 @@ export function TreePane() {
       <div className="flex h-9 shrink-0 items-center justify-between gap-2 border-b border-line px-3">
         {activeName ? (
           <span
-            className="min-w-0 truncate rounded-md border border-primary/25 bg-primarysoft px-2 py-0.5 text-[12px] font-semibold text-primarystrong dark:text-primary"
+            className="min-w-0 truncate rounded-md border border-primary/25 bg-primarysoft px-2 py-0.5 text-[calc(12px*var(--ui-scale))] font-semibold text-primarystrong dark:text-primary"
             title={activeName}
           >
             {activeName}
@@ -672,7 +672,7 @@ export function TreePane() {
           onKeyDown={(e) => !isImeComposing(e) && e.key === "Enter" && void submitFolder()}
         />
         {folderConflict && (
-          <p className="mt-1.5 text-[11.5px] text-err">同目录下已存在同名目录，请换一个名称</p>
+          <p className="mt-1.5 text-[calc(11.5px*var(--ui-scale))] text-err">同目录下已存在同名目录，请换一个名称</p>
         )}
         <label className="label">图标（可选）</label>
         <div className="flex items-center gap-1.5">
@@ -689,14 +689,14 @@ export function TreePane() {
             </button>
           </Tooltip>
           <button
-            className="btn-ghost h-8 flex-1 gap-1.5 text-[12px]"
+            className="btn-ghost h-8 flex-1 gap-1.5 text-[calc(12px*var(--ui-scale))]"
             title="随机选一个图标"
             onClick={() => setFolderIcon(randomNodeIcon().key)}
           >
             <Dices size={14} /> 随机
           </button>
           <button
-            className="btn-ghost h-8 text-[12px]"
+            className="btn-ghost h-8 text-[calc(12px*var(--ui-scale))]"
             title="回退类型默认图标"
             disabled={folderIcon == null}
             onClick={() => setFolderIcon(null)}
@@ -705,7 +705,7 @@ export function TreePane() {
           </button>
         </div>
         {folderError && (
-          <p className="mt-1.5 break-all text-[11.5px] text-err">{folderError}</p>
+          <p className="mt-1.5 break-all text-[calc(11.5px*var(--ui-scale))] text-err">{folderError}</p>
         )}
       </Modal>
 
@@ -753,10 +753,10 @@ export function TreePane() {
           onKeyDown={(e) => !isImeComposing(e) && e.key === "Enter" && void submitRename()}
         />
         {renameConflict && (
-          <p className="mt-1.5 text-[11.5px] text-err">同目录下已存在同名{renameTarget?.node_type === "server" ? " Server" : "目录"}，请换一个名称</p>
+          <p className="mt-1.5 text-[calc(11.5px*var(--ui-scale))] text-err">同目录下已存在同名{renameTarget?.node_type === "server" ? " Server" : "目录"}，请换一个名称</p>
         )}
         {renameError && (
-          <p className="mt-1.5 break-all text-[11.5px] text-err">{renameError}</p>
+          <p className="mt-1.5 break-all text-[calc(11.5px*var(--ui-scale))] text-err">{renameError}</p>
         )}
       </Modal>
 
@@ -848,18 +848,18 @@ function IconPickerModal({
     <Modal open title={selectorMode ? "选择图标" : "更换图标"} onClose={onClose} width={460}>
       {/* 当前图标预览：更换模式显示节点名，选择器模式显示「新建目录」 */}
       <div className="mb-3 flex items-center gap-2 rounded-md bg-panel2 px-2.5 py-2">
-        <span className="text-[12px] text-inksoft">{selectorMode ? "新目录" : "当前节点"}</span>
-        <span className="min-w-0 flex-1 truncate font-mono text-[12.5px] font-medium text-ink">
+        <span className="text-[calc(12px*var(--ui-scale))] text-inksoft">{selectorMode ? "新目录" : "当前节点"}</span>
+        <span className="min-w-0 flex-1 truncate font-mono text-[calc(12.5px*var(--ui-scale))] font-medium text-ink">
           {selectorMode ? "" : node?.name ?? ""}
         </span>
         {(() => {
           const def = nodeIconByKey(current);
           return def ? (
-            <span className="flex items-center gap-1 text-[11px] text-inksoft/70">
+            <span className="flex items-center gap-1 text-[calc(11px*var(--ui-scale))] text-inksoft/70">
               <def.Icon size={14} /> {def.label}
             </span>
           ) : (
-            <span className="text-[11px] text-inksoft/50">默认图标</span>
+            <span className="text-[calc(11px*var(--ui-scale))] text-inksoft/50">默认图标</span>
           );
         })()}
       </div>
@@ -868,7 +868,7 @@ function IconPickerModal({
       <div className="relative mb-2">
         <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-inksoft" />
         <input
-          className="field !py-1 pl-7 text-[12.5px]"
+          className="field !py-1 pl-7 text-[calc(12.5px*var(--ui-scale))]"
           autoFocus
           placeholder="搜索图标（如：数据、云、git…）"
           value={kw}
@@ -878,7 +878,7 @@ function IconPickerModal({
 
       {/* 图标网格：点击即应用；悬浮显示语义名（自定义 Tooltip：WKWebView 不渲染原生 title） */}
       {filtered.length === 0 ? (
-        <div className="py-4 text-center text-[12px] text-inksoft">没有匹配的图标</div>
+        <div className="py-4 text-center text-[calc(12px*var(--ui-scale))] text-inksoft">没有匹配的图标</div>
       ) : (
         <div className="grid max-h-[240px] grid-cols-8 gap-1 overflow-y-auto pr-0.5">
           {filtered.map((d) => {
@@ -904,25 +904,25 @@ function IconPickerModal({
       {/* 操作行：一键随机 / 恢复默认 */}
       <div className="mt-3 flex items-center gap-1.5">
         <button
-          className="btn-ghost h-8 flex-1 gap-1.5 text-[12px]"
+          className="btn-ghost h-8 flex-1 gap-1.5 text-[calc(12px*var(--ui-scale))]"
           title="随机选一个图标"
           onClick={() => apply(randomNodeIcon().key)}
         >
           <Dices size={14} /> 随机一个
         </button>
         <button
-          className="btn-ghost h-8 flex-1 text-[12px]"
+          className="btn-ghost h-8 flex-1 text-[calc(12px*var(--ui-scale))]"
           title="清除自定义图标，回退类型默认图标"
           disabled={current == null}
           onClick={() => apply(null)}
         >
           恢复默认
         </button>
-        <button className="btn-primary h-8 flex-1 text-[12px]" onClick={onClose}>
+        <button className="btn-primary h-8 flex-1 text-[calc(12px*var(--ui-scale))]" onClick={onClose}>
           完成
         </button>
       </div>
-      {error && <p className="mt-1.5 break-all text-[11.5px] text-err">{error}</p>}
+      {error && <p className="mt-1.5 break-all text-[calc(11.5px*var(--ui-scale))] text-err">{error}</p>}
     </Modal>
   );
 }
@@ -1160,7 +1160,7 @@ function SyncBar() {
           <Dropdown
             trigger={(open, toggle) => (
               <button
-                className="flex min-w-0 items-center gap-1 rounded px-1.5 py-0.5 text-[11.5px] text-ink transition-colors hover:bg-hover"
+                className="flex min-w-0 items-center gap-1 rounded px-1.5 py-0.5 text-[calc(11.5px*var(--ui-scale))] text-ink transition-colors hover:bg-hover"
                 onClick={toggle}
                 title={`当前分支：${info.current}（点击切换）`}
               >
@@ -1172,7 +1172,7 @@ function SyncBar() {
             {(close) => (
               <>
                 {info.branches.length === 0 && (
-                  <div className="px-3 py-1.5 text-[12px] text-inksoft">（仓库还没有任何分支）</div>
+                  <div className="px-3 py-1.5 text-[calc(12px*var(--ui-scale))] text-inksoft">（仓库还没有任何分支）</div>
                 )}
                 {info.branches.map((b) => (
                   <MenuItem
@@ -1189,13 +1189,13 @@ function SyncBar() {
             )}
           </Dropdown>
         ) : (
-          <span className="text-[11.5px] text-inksoft/70">Git 同步</span>
+          <span className="text-[calc(11.5px*var(--ui-scale))] text-inksoft/70">Git 同步</span>
         )}
         {/* 未推送变更徽标：黄底数字，点击弹变更列表（实时同步已写盘，提醒的是「未 commit/推送」） */}
         {dirty.length > 0 && (
           <Tooltip content={`有 ${dirty.length} 项未推送的变更（点击查看）`}>
             <button
-              className="flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-warn/15 px-1 text-[10.5px] font-semibold text-warn transition-colors hover:bg-warn/25"
+              className="flex h-[calc(18px*var(--ui-scale))] min-w-[calc(18px*var(--ui-scale))] items-center justify-center rounded-full bg-warn/15 px-1 text-[calc(10.5px*var(--ui-scale))] font-semibold text-warn transition-colors hover:bg-warn/25"
               onClick={() => setChangesOpen(true)}
             >
               {dirty.length}
@@ -1277,15 +1277,15 @@ function SyncBar() {
           {dirty.map((e, i) => (
             <div
               key={`${e.nodeId ?? "env"}-${i}`}
-              className="flex items-center gap-2 rounded-md bg-panel2 px-2.5 py-1.5 text-[12.5px]"
+              className="flex items-center gap-2 rounded-md bg-panel2 px-2.5 py-1.5 text-[calc(12.5px*var(--ui-scale))]"
             >
               {dirtyActionIcon(e.action)}
               <span className="min-w-0 flex-1 truncate text-ink">{e.name}</span>
-              <span className="shrink-0 text-[11px] text-inksoft">{dirtyActionLabel(e.action)}</span>
+              <span className="shrink-0 text-[calc(11px*var(--ui-scale))] text-inksoft">{dirtyActionLabel(e.action)}</span>
             </div>
           ))}
         </div>
-        <p className="mt-2.5 text-[11.5px] leading-relaxed text-inksoft/70">
+        <p className="mt-2.5 text-[calc(11.5px*var(--ui-scale))] leading-relaxed text-inksoft/70">
           列表以同步目录的 git status 为准：工具内的增删改已实时写入（尚未 commit），
           外部直接改动的文件同样会被列出。点击「推送」提交后提醒消失；应用重启后未推送的变更不会丢失提醒。
         </p>
@@ -1308,7 +1308,7 @@ function SyncBar() {
           </>
         }
       >
-        <p className="mb-3 text-[12px] leading-relaxed text-inksoft">
+        <p className="mb-3 text-[calc(12px*var(--ui-scale))] leading-relaxed text-inksoft">
           将把项目「{project.name}」的当前配置导出并提交到分支
           <span className="mx-1 font-mono text-primarystrong">{info?.current ?? "?"}</span>
           ，然后推送到远端仓库。
@@ -1355,7 +1355,7 @@ function SyncBar() {
                 <AlertCircle size={18} />
               )}
             </span>
-            <p className="whitespace-pre-wrap text-[12.5px] leading-relaxed text-ink">{notice.text}</p>
+            <p className="whitespace-pre-wrap text-[calc(12.5px*var(--ui-scale))] leading-relaxed text-ink">{notice.text}</p>
           </div>
         )}
       </Modal>
@@ -1410,7 +1410,7 @@ function CtxItem({
 }) {
   return (
     <button
-      className={`flex w-full items-center gap-2 px-3 py-1.5 text-left text-[13px] hover:bg-hover disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent ${
+      className={`flex w-full items-center gap-2 px-3 py-1.5 text-left text-[calc(13px*var(--ui-scale))] hover:bg-hover disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent ${
         danger ? "text-err" : "text-ink"
       }`}
       onClick={onClick}
@@ -1582,12 +1582,12 @@ function TreeItem({ entry, depth, onCtx, highlightId, onUserClick, dirtyIds, zeb
             )}
           </>
         )}
-        <span className="min-w-0 flex-1 truncate text-[13px]">{node.name}</span>
+        <span className="min-w-0 flex-1 truncate text-[calc(13px*var(--ui-scale))]">{node.name}</span>
         {/* 目录内容计数（条目最右侧）：直接子级的目录数与 Server 数。零值项不显示、
             全空目录整块隐藏（树中已有「（空目录）」占位提示）；悬浮说明各数字含义 */}
         {isFolder && (childFolders > 0 || childServers > 0) && (
           <Tooltip content={`子目录 ${childFolders} 个 · MCP Server ${childServers} 个`}>
-            <span className="flex shrink-0 items-center gap-1.5 text-[11px] leading-none text-inksoft/70">
+            <span className="flex shrink-0 items-center gap-1.5 text-[calc(11px*var(--ui-scale))] leading-none text-inksoft/70">
               {childFolders > 0 && (
                 <span className="flex items-center gap-0.5">
                   <Folder size={11} />
@@ -1618,7 +1618,7 @@ function TreeItem({ entry, depth, onCtx, highlightId, onUserClick, dirtyIds, zeb
           <div>
             {children.length === 0 ? (
               <div
-                className="py-1 text-[12px] text-inksoft/70"
+                className="py-1 text-[calc(12px*var(--ui-scale))] text-inksoft/70"
                 style={{ paddingLeft: 30 + depth * 14 }}
               >
                 （空目录）

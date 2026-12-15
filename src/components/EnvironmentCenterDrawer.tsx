@@ -68,10 +68,10 @@ export function EnvironmentCenterDrawer({ open, onClose }: Props) {
         emptyText="没有匹配的环境"
         renderCard={(o) => (
           <>
-            <span className="w-full truncate text-[12.5px] font-medium text-ink">
+            <span className="w-full truncate text-[calc(12.5px*var(--ui-scale))] font-medium text-ink">
               {envLabel(o)}
             </span>
-            <span className="w-full truncate text-[11px] text-inksoft/70">
+            <span className="w-full truncate text-[calc(11px*var(--ui-scale))] text-inksoft/70">
               {o.name === "" ? "不引用环境变量" : `${o.varCount} 个变量`}
             </span>
           </>
@@ -101,7 +101,7 @@ export function EnvironmentCenterDrawer({ open, onClose }: Props) {
         ]}
         footer={
           <button
-            className="btn-ghost h-8 flex-1 gap-1.5 text-[12.5px]"
+            className="btn-ghost h-8 flex-1 gap-1.5 text-[calc(12.5px*var(--ui-scale))]"
             onClick={() => setManageOpen(true)}
           >
             <Settings size={14} /> 管理环境…

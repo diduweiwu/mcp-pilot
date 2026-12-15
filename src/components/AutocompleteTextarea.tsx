@@ -182,17 +182,17 @@ function SuggestionRow({
         onPick();
       }}
     >
-      <span className="min-w-0 flex-1 break-all font-mono text-[12px] leading-[1.45] text-ink">
+      <span className="min-w-0 flex-1 break-all font-mono text-[calc(12px*var(--ui-scale))] leading-[1.45] text-ink">
         <HighlightedText text={candidate.value} ranges={ranges} />
       </span>
       <span className="mt-0.5 flex shrink-0 items-center gap-1">
         {candidate.kind === "prefix" && (
-          <span className="rounded bg-primarysoft px-1.5 py-0.5 text-[10px] font-medium leading-none text-primarystrong dark:text-primary">
+          <span className="rounded bg-primarysoft px-1.5 py-0.5 text-[calc(10px*var(--ui-scale))] font-medium leading-none text-primarystrong dark:text-primary">
             公共前缀
           </span>
         )}
         {!candidate.inCurrentProject && (
-          <span className="rounded border border-line/70 bg-panel2 px-1.5 py-0.5 text-[10px] leading-none text-inksoft">
+          <span className="rounded border border-line/70 bg-panel2 px-1.5 py-0.5 text-[calc(10px*var(--ui-scale))] leading-none text-inksoft">
             其他项目
           </span>
         )}
@@ -242,7 +242,7 @@ function SuggestionPortal({
           />
         ))}
       </div>
-      <div className="flex items-center gap-2.5 border-t border-line bg-panel2 px-2.5 py-1 text-[10.5px] text-inksoft/80">
+      <div className="flex items-center gap-2.5 border-t border-line bg-panel2 px-2.5 py-1 text-[calc(10.5px*var(--ui-scale))] text-inksoft/80">
         <span>↑↓ 选择</span>
         <span>↩ 填入</span>
         <span>Esc 关闭</span>

@@ -57,6 +57,49 @@ export const THEME_MODE_OPTIONS: Array<{ key: ThemeMode; label: string }> = [
   { key: "system", label: "系统" },
 ];
 
+/**
+ * 界面大小选项（设置 → 外观）：key 持久化到 settings，scale 写入根元素
+ * CSS 变量 --ui-scale；全站字号 / emoji 以 calc(Npx * var(--ui-scale)) 缩放。
+ *
+ * 标准 = 现有尺寸（scale 1），后四档逐级放大约 10% / 20% / 35% / 50%。
+ */
+export const UI_SCALE_OPTIONS: Array<{ key: string; label: string; scale: number }> = [
+  { key: "standard", label: "标准", scale: 1 },
+  { key: "large", label: "大", scale: 1.1 },
+  { key: "larger", label: "更大", scale: 1.2 },
+  { key: "xlarge", label: "超大", scale: 1.35 },
+  { key: "huge", label: "巨大", scale: 1.5 },
+];
+
+/** 界面大小默认 key（未设置 / 设置了未知 key 时回退） */
+export const DEFAULT_UI_SCALE_KEY = "standard";
+
+/**
+ * 按 key 解析界面缩放系数；未知 key 返回 undefined（回退默认 1）。
+ *
+ * @example
+ * applyUiScale(resolveUiScale(settings["ui_scale"]) ?? 1); // 启动恢复
+ */
+export function resolveUiScale(key: string | undefined): number | undefined {
+  return UI_SCALE_OPTIONS.find((o) => o.key === key)?.scale;
+}
+
+/**
+ * 应用界面大小：把缩放系数写入根元素内联 CSS 变量 --ui-scale（优先级高于 :root 默认 1）。
+ *
+ * 非法值（非有限正数）时不写入并清除内联值回退标准尺寸，防止字号整体塌成 0。
+ *
+ * @example
+ * applyUiScale(1.2); // 更大
+ * applyUiScale(1);   // 标准
+ */
+export function applyUiScale(scale: number | undefined) {
+  const root = document.documentElement;
+  const valid = scale != null && Number.isFinite(scale) && scale > 0 && scale <= 3;
+  if (valid) root.style.setProperty("--ui-scale", String(scale));
+  else root.style.removeProperty("--ui-scale");
+}
+
 /** 明暗模式对应的图标名（UI 层映射 lucide 图标用） */
 export function modeIconName(mode: ThemeMode): "sun" | "moon" | "monitor" {
   return mode === "dark" ? "moon" : mode === "system" ? "monitor" : "sun";
