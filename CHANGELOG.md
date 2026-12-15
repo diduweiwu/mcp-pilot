@@ -7,6 +7,10 @@
 - **GitHub Release / 应用内检查更新的更新日志**：CI 打包时自动提取最新段落作为 Release 正文与 latest.json 的 notes（见 `.github/workflows/build.yml` 与 `scripts/gen-updater-json.mjs`）
 - **设置 → 关于 → 「查看本次版本更新日志」**：CHANGELOG.md 随应用打包内置，离线可查
 
+## v0.2.20（2026-12-15）
+
+- 新增：界面大小设置——设置 → 外观 → 界面大小，提供 标准 / 大 / 更大 / 超大 / 巨大 五档（约 100% / 110% / 120% / 135% / 150%）；全站字号与 emoji 按档位整体缩放，切换即时生效并持久化，重启后保留；图标与各栏宽度保持原尺寸，避免大幅放大时布局挤乱
+
 ## v0.2.19（2026-12-11）
 
 - 修复：macOS 按 ⌘W 关闭应用时闪退——退出清理代码用 `app.state::<tauri::async_runtime::Runtime>()` 取异步运行时，而 Tauri 从未托管该类型，`state()` 直接 panic（`state() called before manage()`），恰好发生在窗口销毁事件里，于是关窗即崩溃；改用模块级 `tauri::async_runtime::block_on`（内部持有全局运行时），红绿灯关闭、⌘Q 等所有退出路径同步修复
