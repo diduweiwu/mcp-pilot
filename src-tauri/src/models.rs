@@ -269,6 +269,10 @@ pub struct CallResult {
     pub duration_ms: i64,
     /// 入参快照（JSON 字符串，便于前端历史对照）
     pub arguments: String,
+    /// 请求地址快照：连接时按激活环境插值后的服务地址（HTTP 端点）。
+    /// 仅 Streamable HTTP 传输有值；stdio 为本地子进程无地址；旧历史记录无值
+    #[serde(default)]
+    pub request_url: Option<String>,
     /// 请求头快照：连接时按激活环境插值后实际发送的请求头（JSON 对象字符串）。
     /// 仅 Streamable HTTP 传输有值；stdio 为本地子进程无 HTTP 头；旧历史记录无值
     #[serde(default)]

@@ -132,6 +132,7 @@ function mockCallTool(toolName: string, argsJson: string) {
       seq, tool_name: toolName, is_error: false, duration_ms: 500 + Math.floor(Math.random() * 400),
       content: [{ type: "text", text: `1. 「${JSON.parse(argsJson || "{}").query ?? "…"}」的搜索结果（演示数据）——包含 5 条高质量链接与摘要。` }],
       structured_content: null, arguments: argsJson,
+      request_url: "https://api.githubcopilot.com/mcp",
       request_headers: JSON.stringify({ "Content-Type": "application/json", Accept: "application/json, text/event-stream", Authorization: "Bearer demo-token-******" }),
       sensitive_headers: JSON.stringify(["Authorization"]),
     };
@@ -140,7 +141,7 @@ function mockCallTool(toolName: string, argsJson: string) {
     seq, tool_name: toolName, is_error: false, duration_ms: 120,
     content: [{ type: "text", text: `（演示）${toolName} 调用成功，参数：${argsJson}` }],
     structured_content: null, arguments: argsJson,
-    request_headers: null, sensitive_headers: null,
+    request_url: null, request_headers: null, sensitive_headers: null,
   };
 }
 

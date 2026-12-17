@@ -31,6 +31,9 @@ pub struct ConnHandle {
     service: Arc<RunningService<RoleClient, ()>>,
     /// 连接时缓存的工具列表（手动刷新时更新）
     tools: Mutex<Vec<ToolInfo>>,
+    /// 请求地址快照：连接时按激活环境插值后的服务地址。
+    /// 仅 Streamable HTTP 传输有值；stdio 为本地子进程无 HTTP 端点
+    request_url: Option<String>,
     /// 请求头快照：连接时按激活环境插值后的 headers（JSON 对象字符串）。
     /// 取连接时的值（而非调用时重插值）：连接后切换环境，历史仍记录当时真实发送的头。
     /// 仅 Streamable HTTP 传输有值；stdio 为本地子进程无 HTTP 头
@@ -240,6 +243,7 @@ impl McpManager {
             Arc::new(ConnHandle {
                 service,
                 tools: Mutex::new(tools.clone()),
+                request_url: snapshot_opt(is_http.then(|| config.url.clone()).flatten()),
                 request_headers: snapshot_opt(is_http.then(|| config.headers.clone()).flatten()),
                 sensitive_headers: snapshot_opt(
                     is_http.then(|| config.sensitive_headers.clone()).flatten(),
@@ -419,6 +423,8 @@ impl McpManager {
                         // 成功路径取实际耗时（与原实现一致；错误路径前端固定记 0，无需耗时）
                         duration_ms: started.elapsed().as_millis() as i64,
                         arguments: arguments_json,
+                        // 连接时缓存的请求地址快照（HTTP 传输才有值）：记录当时真实请求的端点
+                        request_url: handle.request_url.clone(),
                         // 连接时缓存的请求头快照（HTTP 传输才有值）：记录当时真实发送的头
                         request_headers: handle.request_headers.clone(),
                         sensitive_headers: handle.sensitive_headers.clone(),

@@ -18,6 +18,7 @@ import {
   Eye,
   EyeOff,
   History,
+  Link2,
   ListTree,
   Loader2,
   Maximize2,
@@ -33,17 +34,37 @@ import { useAppStore } from "../store";
 import { copyText } from "../lib/clipboard";
 import { isSensitiveKey, parseSensitiveKeys } from "../lib/sensitive";
 import { buildToolsCallCurl } from "../lib/curl";
-import type { CallResult, HistoryEntry, LogLevel } from "../types";
+import type { CallResult, HistoryEntry, LogLevel, ServerConfig } from "../types";
 import { Collapse, ConfirmDialog, EmptyState, Tooltip } from "./ui";
 import { JsonNode } from "./JsonView";
 
 /** 结果栏 tab：调用结果 / 历史 / 收藏 */
 type PaneTab = "results" | "history" | "stars";
 
+/** 空结果列表的稳定引用（避免选择器每次返回新数组导致无谓重渲染） */
+const EMPTY_RESULTS: CallResult[] = [];
+
 /** 结果栏 */
 export function ResultPane() {
-  const { results, running, clearResults, history, stars, loadStars } =
-    useAppStore();
+  const {
+    resultsByKey,
+    selectedNodeId,
+    selectedToolName,
+    runningKey,
+    clearResults,
+    history,
+    stars,
+    loadStars,
+  } = useAppStore();
+  /** 当前选中工具的结果缓存 key；未选工具时为 null */
+  const resultsKey =
+    selectedNodeId != null && selectedToolName
+      ? `${selectedNodeId}:${selectedToolName}`
+      : null;
+  /** 当前工具的结果列表（按 Server + 工具隔离保存，切走再切回仍保留） */
+  const results = (resultsKey ? resultsByKey[resultsKey] : undefined) ?? EMPTY_RESULTS;
+  /** 仅当前工具正在运行时显示进度条（其他工具在后台调用不干扰当前现场） */
+  const running = runningKey != null && runningKey === resultsKey;
   const [tab, setTab] = useState<PaneTab>("results");
   const [logOpen, setLogOpen] = useState(false);
   /** 放大抽屉当前展示的条目（存初始引用；渲染时按 id/seq 从最新 store 解析，收藏态实时） */
@@ -63,9 +84,12 @@ export function ResultPane() {
       (h) => drawerInit.id != null && h.id === drawerInit.id,
     );
     if (byId) return byId;
-    const bySeq = results.find((r) => r.seq === drawerInit.seq) as HistoryEntry | undefined;
+    // 抽屉可能从任意工具的结果卡片打开：在所有工具的结果缓存中按 seq 找回最新引用
+    const bySeq = Object.values(resultsByKey)
+      .flat()
+      .find((r) => r.seq === drawerInit.seq) as HistoryEntry | undefined;
     return bySeq ?? drawerInit;
-  }, [drawerInit, results, history, stars]);
+  }, [drawerInit, resultsByKey, history, stars]);
 
   return (
     <div className="flex h-full flex-col overflow-hidden">
@@ -197,12 +221,23 @@ type HistoryScope = "all" | "server" | "tool";
 
 /** 历史面板：搜索 + 范围过滤 + 可展开详情列表（最近一条默认展开，滚动到底动态加载更早记录） */
 function HistoryPanel({ onExpand }: { onExpand: (entry: HistoryEntry) => void }) {
-  const { history, hasMoreHistory, loadingHistory, loadMoreHistory, selectedNodeId, selectedToolName, nodes, toggleStar } =
+  const { history, hasMoreHistory, loadingHistory, loadMoreHistory, selectedNodeId, selectedToolName, nodes, toggleStar, serverConfigs, loadConfig } =
     useAppStore();
   const [keyword, setKeyword] = useState("");
   const [scope, setScope] = useState<HistoryScope>("all");
   /** 当前展开的条目（单开模式） */
   const [expandedSeq, setExpandedSeq] = useState<number | null>(null);
+  /** 已发起过配置加载的 Server（旧记录回退地址用；失败不重复请求） */
+  const cfgRequested = useRef<Set<number>>(new Set());
+
+  /* 旧历史记录没有请求地址快照：按需加载所属 Server 配置，回退展示当前 HTTP 地址 */
+  useEffect(() => {
+    for (const h of history) {
+      if (h.request_url || cfgRequested.current.has(h.node_id)) continue;
+      cfgRequested.current.add(h.node_id);
+      void loadConfig(h.node_id);
+    }
+  }, [history, loadConfig]);
 
   /** 最近一条记录的 seq（历史为空时为 null） */
   const latestSeq = history[0]?.seq ?? null;
@@ -302,6 +337,7 @@ function HistoryPanel({ onExpand }: { onExpand: (entry: HistoryEntry) => void })
                 entry={h}
                 expanded={expandedSeq === h.seq}
                 serverName={serverName(h.node_id)}
+                requestUrl={resolveRequestUrl(h, serverConfigs)}
                 onToggleExpand={() => setExpandedSeq(expandedSeq === h.seq ? null : h.seq)}
                 onToggleStar={() => void toggleStar(h)}
               />
@@ -337,10 +373,21 @@ function HistoryPanel({ onExpand }: { onExpand: (entry: HistoryEntry) => void })
 
 /** 收藏面板：搜索 + 列表（星标按钮取消收藏）；挂载时由 ResultPane 切 tab 触发 loadStars */
 function StarPanel({ onExpand }: { onExpand: (entry: HistoryEntry) => void }) {
-  const { stars, toggleStar, loadStars, nodes } = useAppStore();
+  const { stars, toggleStar, loadStars, nodes, serverConfigs, loadConfig } = useAppStore();
   const [keyword, setKeyword] = useState("");
   /** 当前展开的条目（单开模式，按落库 id） */
   const [expandedId, setExpandedId] = useState<number | null>(null);
+  /** 已发起过配置加载的 Server（旧收藏记录回退地址用；失败不重复请求） */
+  const cfgRequested = useRef<Set<number>>(new Set());
+
+  /* 旧收藏记录没有请求地址快照：按需加载所属 Server 配置，回退展示当前 HTTP 地址 */
+  useEffect(() => {
+    for (const h of stars) {
+      if (h.request_url || cfgRequested.current.has(h.node_id)) continue;
+      cfgRequested.current.add(h.node_id);
+      void loadConfig(h.node_id);
+    }
+  }, [stars, loadConfig]);
 
   const filtered = useMemo(() => {
     const kw = keyword.trim().toLowerCase();
@@ -388,6 +435,7 @@ function StarPanel({ onExpand }: { onExpand: (entry: HistoryEntry) => void }) {
                   entry={h}
                   expanded={expandedId === h.id}
                   serverName={serverName(h.node_id)}
+                  requestUrl={resolveRequestUrl(h, serverConfigs)}
                   onToggleExpand={() => setExpandedId(expandedId === h.id ? null : h.id!)}
                   onToggleStar={() => void toggleStar(h)}
                 />
@@ -425,16 +473,33 @@ function StarPanel({ onExpand }: { onExpand: (entry: HistoryEntry) => void }) {
  *
  * 容器为 div + role/button（行内嵌星标按钮，避免 button 套 button），键盘 Enter/Space 可切换展开。
  */
+/**
+ * 解析条目的请求地址：优先用调用时落库的快照（真实请求端点，跨会话稳定）；
+ * 旧历史记录没有快照时，回退到当前 Server 配置的 HTTP 地址。
+ */
+function resolveRequestUrl(
+  entry: HistoryEntry,
+  configs: Record<number, ServerConfig>,
+): string | null {
+  const snap = entry.request_url?.trim();
+  if (snap) return snap;
+  const cfg = configs[entry.node_id];
+  if (cfg?.transport_type === "streamable_http") return cfg.url?.trim() || null;
+  return null;
+}
+
 function EntrySummary({
   entry,
   expanded,
   serverName,
+  requestUrl,
   onToggleExpand,
   onToggleStar,
 }: {
   entry: HistoryEntry;
   expanded: boolean;
   serverName: string;
+  requestUrl?: string | null;
   onToggleExpand: () => void;
   onToggleStar: () => void;
 }) {
@@ -488,6 +553,15 @@ function EntrySummary({
       <div className="mt-0.5 truncate text-[calc(11px*var(--ui-scale))] text-inksoft">
         {serverName} · {entry.arguments || "{}"}
       </div>
+      {requestUrl && (
+        <div
+          className="mt-0.5 flex min-w-0 items-center gap-1 text-[calc(10.5px*var(--ui-scale))] text-inksoft/70"
+          title={requestUrl}
+        >
+          <Link2 size={10} className="shrink-0" />
+          <span className="truncate font-mono">{requestUrl}</span>
+        </div>
+      )}
     </div>
   );
 }
@@ -783,6 +857,7 @@ function ResultCard({
   const [copyState, copyResultText] = useCopyFeedback();
   const [argsCopyState, copyArgsText] = useCopyFeedback();
   const [headersCopyState, copyHeadersText] = useCopyFeedback();
+  const [urlCopyState, copyUrlText] = useCopyFeedback();
   /** 折叠态：非最新结果默认只显示摘要行，手动展开查看详情 */
   const [collapsed, setCollapsed] = useState(!isNew);
 
@@ -795,6 +870,8 @@ function ResultCard({
   const structured = result.structured_content ?? null;
   const formattedArgs = formatArgsJson(result.arguments);
   const canStar = (result as HistoryEntry).id != null;
+  /** 请求地址快照（HTTP 传输才有；stdio / 旧记录为空 = 不显示该段） */
+  const requestUrl = result.request_url?.trim() || null;
   /** 请求头快照键值行（含敏感标记，打码由 HeaderRowsView 控制；stdio / 旧记录为空数组 = 不显示该段） */
   const headerRows = parseHeaderRows(result.request_headers, result.sensitive_headers);
 
@@ -877,6 +954,25 @@ function ResultCard({
           收起保留内容——JSON 折叠树/滚动/tab 状态不丢，再展开即时呈现） */}
       <Collapse open={!collapsed}>
         <>
+          {/* 请求地址段：HTTP 传输的调用才有快照（实际请求的 MCP 端点） */}
+          {requestUrl && (
+            <CollapsibleSection
+              title="请求 · 地址"
+              right={
+                <CopyBtn
+                  state={urlCopyState}
+                  title="复制请求地址"
+                  onCopy={() => void copyUrlText(requestUrl)}
+                />
+              }
+            >
+              <div className="flex items-start gap-1.5 px-2.5 py-2 font-mono text-[calc(12px*var(--ui-scale))] leading-relaxed">
+                <Link2 size={12} className="mt-[3px] shrink-0 text-inksoft" />
+                <span className="break-all text-inksoft selectable">{requestUrl}</span>
+              </div>
+            </CollapsibleSection>
+          )}
+
           {/* 请求头段：HTTP 传输的调用才有快照；敏感值默认打码，标题行眼睛一键查看整段明文，
               复制按钮复制明文 */}
           {headerRows.length > 0 && (
@@ -1128,6 +1224,10 @@ function ResultDrawer({ entry, onClose }: { entry: HistoryEntry; onClose: () => 
     return () => window.removeEventListener("keydown", onKey);
   }, [requestClose]);
 
+  /** 请求地址：优先落库快照，旧历史记录回退当前 Server 配置的 HTTP 地址 */
+  const requestUrl = resolveRequestUrl(entry, serverConfigs);
+  const [urlCopyState, copyUrlText] = useCopyFeedback();
+
   /** cURL 文本：配置就绪且为 HTTP 传输才生成；stdio 返回 null（按钮禁用说明原因） */
   const curl = useMemo(
     () => (cfg ? buildToolsCallCurl(cfg, entry.tool_name, entry.arguments) : null),
@@ -1195,6 +1295,27 @@ function ResultDrawer({ entry, onClose }: { entry: HistoryEntry; onClose: () => 
             <X size={16} />
           </button>
         </div>
+
+        {/* 请求地址行：HTTP 调用的链接地址（快照优先，旧记录回退当前配置） */}
+        {requestUrl && (
+          <div className="flex h-8 shrink-0 items-center gap-1.5 border-b border-line bg-panel2/40 pl-3 pr-1.5">
+            <Link2 size={12} className="shrink-0 text-inksoft" />
+            <span className="shrink-0 text-[calc(10.5px*var(--ui-scale))] font-semibold tracking-wide text-inksoft/80">
+              请求地址
+            </span>
+            <span
+              className="min-w-0 flex-1 truncate font-mono text-[calc(11.5px*var(--ui-scale))] text-inksoft selectable"
+              title={requestUrl}
+            >
+              {requestUrl}
+            </span>
+            <CopyBtn
+              state={urlCopyState}
+              title="复制请求地址"
+              onCopy={() => void copyUrlText(requestUrl)}
+            />
+          </div>
+        )}
 
         {/* 主体：左请求 / 右响应 */}
         <div className="grid min-h-0 flex-1 grid-cols-2">

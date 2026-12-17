@@ -138,6 +138,9 @@ pub(crate) fn migrate(conn: &Connection) -> Result<(), AppError> {
             structured_content TEXT,
             -- 入参快照：JSON 字符串
             arguments TEXT NOT NULL DEFAULT '',
+            -- 请求地址快照：连接时按激活环境插值后的服务地址；
+            -- NULL = stdio 传输（无 HTTP 端点）或旧记录
+            request_url TEXT,
             -- 请求头快照：连接时按激活环境插值后实际发送的请求头（JSON 对象字符串）；
             -- NULL = stdio 传输（无 HTTP 头）或旧记录
             request_headers TEXT,
@@ -211,6 +214,12 @@ pub(crate) fn migrate(conn: &Connection) -> Result<(), AppError> {
     );
     let _ = conn.execute(
         "ALTER TABLE call_history ADD COLUMN sensitive_headers TEXT",
+        [],
+    );
+    // 调用历史请求地址快照：连接时插值后的服务地址（HTTP 端点），
+    // NULL = stdio 传输或旧记录
+    let _ = conn.execute(
+        "ALTER TABLE call_history ADD COLUMN request_url TEXT",
         [],
     );
     Ok(())
@@ -1211,8 +1220,8 @@ pub fn insert_history(conn: &Connection, record: &HistoryRecord) -> CmdResult<i6
     conn.execute(
         "INSERT INTO call_history
                 (node_id, server_name, tool_name, is_error, content, structured_content,
-                 arguments, request_headers, sensitive_headers, duration_ms)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)",
+                 arguments, request_url, request_headers, sensitive_headers, duration_ms)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)",
         rusqlite::params![
             record.node_id,
             record.server_name,
@@ -1221,6 +1230,7 @@ pub fn insert_history(conn: &Connection, record: &HistoryRecord) -> CmdResult<i6
             content,
             structured,
             record.result.arguments,
+            record.result.request_url,
             record.result.request_headers,
             record.result.sensitive_headers,
             record.result.duration_ms
@@ -1246,7 +1256,7 @@ pub fn list_history(conn: &Connection, limit: i64, offset: i64) -> CmdResult<Vec
     let mut stmt = conn.prepare(
         "SELECT id, node_id, server_name, tool_name, is_error, content,
                 structured_content, arguments, duration_ms, created_at, starred,
-                request_headers, sensitive_headers
+                request_headers, sensitive_headers, request_url
          FROM call_history ORDER BY id DESC LIMIT ?1 OFFSET ?2",
     )?;
     let rows = stmt.query_map(rusqlite::params![limit, offset], map_history_row)?;
@@ -1287,7 +1297,7 @@ pub fn list_starred_history(conn: &Connection) -> CmdResult<Vec<HistoryRecord>> 
     let mut stmt = conn.prepare(
         "SELECT id, node_id, server_name, tool_name, is_error, content,
                 structured_content, arguments, duration_ms, created_at, starred,
-                request_headers, sensitive_headers
+                request_headers, sensitive_headers, request_url
          FROM call_history WHERE starred = 1 ORDER BY id DESC",
     )?;
     let rows = stmt.query_map([], map_history_row)?;
@@ -1310,7 +1320,8 @@ pub fn clear_history(conn: &Connection) -> CmdResult<i64> {
 
 /// 历史表行映射。SELECT 列序：
 /// `id, node_id, server_name, tool_name, is_error, content, structured_content,
-///  arguments, duration_ms, created_at, starred, request_headers, sensitive_headers`。
+///  arguments, duration_ms, created_at, starred, request_headers, sensitive_headers,
+///  request_url`。
 fn map_history_row(row: &rusqlite::Row) -> rusqlite::Result<HistoryRecord> {
     let content_raw: String = row.get(5)?;
     let structured_raw: Option<String> = row.get(6)?;
@@ -1343,6 +1354,8 @@ fn map_history_row(row: &rusqlite::Row) -> rusqlite::Result<HistoryRecord> {
             // NULL = stdio 传输（无 HTTP 头）或旧记录
             request_headers: row.get(11)?,
             sensitive_headers: row.get(12)?,
+            // NULL = stdio 传输（无 HTTP 端点）或旧记录
+            request_url: row.get(13)?,
         },
     })
 }
@@ -1693,6 +1706,7 @@ mod tests {
                 structured_content: None,
                 duration_ms: 42,
                 arguments: "{}".into(),
+                request_url: Some("https://example.com/mcp".into()),
                 request_headers: Some(
                     r#"{"Authorization":"Bearer t","Accept":"application/json"}"#.into(),
                 ),
@@ -1708,6 +1722,7 @@ mod tests {
             Some(r#"{"Authorization":"Bearer t","Accept":"application/json"}"#)
         );
         assert_eq!(got[0].result.sensitive_headers.as_deref(), Some(r#"["Authorization"]"#));
+        assert_eq!(got[0].result.request_url.as_deref(), Some("https://example.com/mcp"));
 
         // 无快照（stdio / 旧记录）：两列为 NULL，读回 None 不报错
         let bare = HistoryRecord {
@@ -1724,6 +1739,7 @@ mod tests {
                 structured_content: None,
                 duration_ms: 42,
                 arguments: "{}".into(),
+                request_url: None,
                 request_headers: None,
                 sensitive_headers: None,
             },
@@ -1732,6 +1748,7 @@ mod tests {
         let all = list_history(&conn, 10, 0).unwrap();
         let bare_row = all.iter().find(|r| r.result.request_headers.is_none()).unwrap();
         assert!(bare_row.result.sensitive_headers.is_none());
+        assert!(bare_row.result.request_url.is_none());
     }
 
     /// Server 动态补全聚合：验证当前项目优先、跨项目汇总、请求头大小写合并、

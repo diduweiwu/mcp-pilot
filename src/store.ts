@@ -37,6 +37,24 @@ import { TREE_SORTS, type TreeSort } from "./lib/tree";
 /** 结果面板最多保留的历史条数 */
 const MAX_RESULTS = 50;
 
+/** 工具结果/参数缓存的 key：nodeId:toolName（不同 Server 的同名工具互不干扰） */
+function toolKey(nodeId: number, toolName: string): string {
+  return `${nodeId}:${toolName}`;
+}
+
+/** 清理某 Server 节点名下的全部结果缓存（节点删除时调用） */
+function withoutNodeResults(
+  map: Record<string, CallResult[]>,
+  nodeId: number,
+): Record<string, CallResult[]> {
+  const prefix = `${nodeId}:`;
+  const next: Record<string, CallResult[]> = {};
+  for (const [k, v] of Object.entries(map)) {
+    if (!k.startsWith(prefix)) next[k] = v;
+  }
+  return next;
+}
+
 /** 历史分页大小：首屏与每次滚动动态加载的条数 */
 const HISTORY_PAGE = 30;
 
@@ -59,6 +77,8 @@ function rowToEntry(r: api.StoredHistoryRow, seq: number): HistoryEntry {
     structured_content: r.structured_content,
     duration_ms: r.duration_ms,
     arguments: r.arguments,
+    // 请求地址快照（HTTP 传输才有；旧记录为 null）
+    request_url: r.request_url ?? null,
     // 请求头快照（HTTP 传输才有；旧记录为 null），敏感名单供展示打码
     request_headers: r.request_headers ?? null,
     sensitive_headers: r.sensitive_headers ?? null,
@@ -175,8 +195,10 @@ interface AppState {
   serverConfigs: Record<number, ServerConfig>;
 
   /* 调用 */
-  running: boolean;
-  results: CallResult[];
+  /** 正在运行的工具 key（nodeId:toolName）；null = 无进行中的调用 */
+  runningKey: string | null;
+  /** 各工具的调用结果（key: nodeId:toolName -> 结果列表，最新在顶；切换 Server/工具后保留现场） */
+  resultsByKey: Record<string, CallResult[]>;
   seq: number;
 
   /* 布局：资源树栏是否折叠 */
@@ -347,14 +369,14 @@ interface AppState {
   disconnect: (id: number) => Promise<void>;
   /** 刷新工具列表（重连） */
   refreshTools: (id: number) => Promise<void>;
-  /** 选中工具（清空结果面板） */
+  /** 选中工具（结果面板按工具保留，切回时恢复现场） */
   selectTool: (name: string) => void;
 
-  /** 运行工具；错误也会折叠成一条 is_error 结果进入面板 */
+  /** 运行工具；错误也会折叠成一条 is_error 结果进入该工具的结果面板 */
   runTool: (nodeId: number, toolName: string, argsJson: string) => Promise<void>;
   /** 取消当前进行中的调用（后端按 seq 查找挂起请求）；无进行中调用时静默忽略 */
   cancelRun: () => Promise<void>;
-  /** 清空当前结果面板 */
+  /** 清空当前选中工具的调用结果（不影响其他工具） */
   clearResults: () => void;
 
   /** 切换资源树栏折叠/展开 */
@@ -444,8 +466,8 @@ export const useAppStore = create<AppState>((set, get) => ({
   tools: {},
   selectedToolName: null,
   serverConfigs: {},
-  running: false,
-  results: [],
+  runningKey: null,
+  resultsByKey: {},
   seq: 0,
   treeCollapsed: false,
   toolsCollapsed: false,
@@ -578,7 +600,6 @@ export const useAppStore = create<AppState>((set, get) => ({
       nodes: [],
       selectedNodeId: null,
       selectedToolName: null,
-      results: [],
       expandedIds: {},
     });
     await get().reloadNodes();
@@ -679,7 +700,7 @@ export const useAppStore = create<AppState>((set, get) => ({
         await get().setActiveProject(rest[0].id);
       } else {
         localStorage.removeItem("mcpilot.activeProject");
-        set({ activeProjectId: null, nodes: [], selectedNodeId: null, selectedToolName: null, results: [] });
+        set({ activeProjectId: null, nodes: [], selectedNodeId: null, selectedToolName: null, resultsByKey: {} });
       }
     }
   },
@@ -716,11 +737,13 @@ export const useAppStore = create<AppState>((set, get) => ({
     await api.deleteNode(id);
     const s = get();
     const remaining = s.nodes.filter((n) => n.id !== id);
-    const patch: Partial<AppState> = { nodes: remaining };
+    const patch: Partial<AppState> = {
+      nodes: remaining,
+      resultsByKey: withoutNodeResults(s.resultsByKey, id),
+    };
     if (s.selectedNodeId === id) {
       patch.selectedNodeId = null;
       patch.selectedToolName = null;
-      patch.results = [];
     }
     set(patch as AppState);
     await get().reloadNodes({ keepExpand: true });
@@ -791,7 +814,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     if (!node || node.node_type !== "server") return;
     // 展开祖先目录，保证选中项可见
     get().revealNode(id);
-    set({ selectedNodeId: id, selectedToolName: null, results: [] });
+    set({ selectedNodeId: id, selectedToolName: null });
     // 按需加载配置摘要（单击即看配置，不自动连接）
     void get().loadConfig(id);
     const autoConnect = opts?.autoConnect === true;
@@ -909,19 +932,22 @@ export const useAppStore = create<AppState>((set, get) => ({
   selectTool(name) {
     const nodeId = get().selectedNodeId;
     if (nodeId != null) get().rememberTool(nodeId, name);
-    set({ selectedToolName: name, results: [] });
+    set({ selectedToolName: name });
   },
 
   async runTool(nodeId, toolName, argsJson) {
+    // 同一时间只允许一个进行中的调用（UI 已禁用其他工具的运行按钮，这里兜底）
+    if (get().runningKey != null) return;
     const seq = get().seq + 1;
-    set({ running: true, seq });
+    const key = toolKey(nodeId, toolName);
+    set({ runningKey: key, seq });
     const now = new Date();
     const timestamp = [now.getHours(), now.getMinutes(), now.getSeconds()]
       .map((n) => String(n).padStart(2, "0"))
       .join(":");
     const server_name = get().nodes.find((n) => n.id === nodeId)?.name ?? "";
 
-    /** 结果入列：当前工具结果面板 + 全局历史（含落盘）。两处存同一 entry 引用，
+    /** 结果入列：该工具的结果面板 + 全局历史（含落盘）。两处存同一 entry 引用，
         落盘回填 id / 收藏状态后两边同时可见（结果卡片因此也能收藏/开抽屉） */
     const commit = (result: CallResult) => {
       const entry: HistoryEntry = {
@@ -932,8 +958,11 @@ export const useAppStore = create<AppState>((set, get) => ({
         starred: false,
       };
       set((s) => ({
-        running: false,
-        results: [entry, ...s.results].slice(0, MAX_RESULTS),
+        runningKey: null,
+        resultsByKey: {
+          ...s.resultsByKey,
+          [key]: [entry, ...(s.resultsByKey[key] ?? [])].slice(0, MAX_RESULTS),
+        },
         history: [entry, ...s.history].slice(0, HISTORY_KEEP),
       }));
       // 落盘留痕：成功后把落库自增 id 补写到条目（作为展示编号 + 收藏操作的主键）；
@@ -951,18 +980,22 @@ export const useAppStore = create<AppState>((set, get) => ({
           structured_content: result.structured_content,
           duration_ms: result.duration_ms,
           arguments: result.arguments,
-          // 请求头快照与敏感名单随行落库（stdio / 无头时为 null）
+          // 请求地址 / 请求头快照与敏感名单随行落库（stdio / 无地址无头时为 null）
+          request_url: result.request_url ?? null,
           request_headers: result.request_headers ?? null,
           sensitive_headers: result.sensitive_headers ?? null,
         })
         .then((id) =>
           useAppStore.setState((s) => ({
             // 结果面板与历史里是同一批 entry（按 seq 匹配补 id）
-            results: s.results.map((r) =>
-              r.seq === result.seq && (r as HistoryEntry).id == null
-                ? { ...r, id }
-                : r,
-            ),
+            resultsByKey: {
+              ...s.resultsByKey,
+              [key]: (s.resultsByKey[key] ?? []).map((r) =>
+                r.seq === result.seq && (r as HistoryEntry).id == null
+                  ? { ...r, id }
+                  : r,
+              ),
+            },
             history: s.history.map((h) =>
               h.seq === result.seq && h.id == null ? { ...h, id } : h,
             ),
@@ -989,13 +1022,20 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
 
   clearResults() {
-    set({ results: [] });
+    const { selectedNodeId, selectedToolName } = get();
+    if (selectedNodeId == null || !selectedToolName) return;
+    const key = toolKey(selectedNodeId, selectedToolName);
+    set((s) => {
+      const next = { ...s.resultsByKey };
+      delete next[key];
+      return { resultsByKey: next };
+    });
   },
 
   async cancelRun() {
     // 运行中 seq 即本次调用序号（runTool 发起时写入）；调用已结束/不存在时后端报错，静默忽略
-    const { running, seq } = get();
-    if (!running) return;
+    const { runningKey, seq } = get();
+    if (runningKey == null) return;
     await api.cancelCall(seq).catch(() => {});
   },
 
@@ -1137,14 +1177,18 @@ export const useAppStore = create<AppState>((set, get) => ({
     const next = !entry.starred;
 
     /** 三处缓存中按 id 定位并改写 starred；返回回滚函数。
-        results 声明为 CallResult[] 但实际元素都是 HistoryEntry（commit 存同一引用），
+        resultsByKey 声明为 CallResult[] 但实际元素都是 HistoryEntry（commit 存同一引用），
         故以 id 判断、写入后还原声明类型 */
     const patchAll = (starred: boolean) => {
       const s = useAppStore.getState();
       const flip = <T extends CallResult>(h: T): T =>
         (h as unknown as HistoryEntry).id === id ? ({ ...h, starred } as T) : h;
+      const resultsByKey: Record<string, CallResult[]> = {};
+      for (const [k, list] of Object.entries(s.resultsByKey)) {
+        resultsByKey[k] = list.map(flip);
+      }
       useAppStore.setState({
-        results: s.results.map(flip),
+        resultsByKey,
         history: s.history.map(flip),
         stars: starred
           ? // 收藏缓存可能尚未加载（loadStars 未跑过），按 id 去重插入

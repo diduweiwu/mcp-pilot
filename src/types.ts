@@ -229,6 +229,11 @@ export interface CallResult {
   /** 入参快照（JSON 字符串） */
   arguments: string;
   /**
+   * 请求地址快照：连接时按激活环境插值后的服务地址（HTTP 端点）。
+   * 仅 Streamable HTTP 传输有值；null/缺省 = stdio 传输或旧历史记录
+   */
+  request_url?: string | null;
+  /**
    * 请求头快照：连接时按激活环境插值后实际发送的请求头（JSON 对象字符串）。
    * 仅 Streamable HTTP 传输有值；null/缺省 = stdio 传输或旧历史记录
    */

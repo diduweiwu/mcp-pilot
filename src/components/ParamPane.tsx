@@ -7,7 +7,7 @@ import { useEffect, useMemo, useState } from "react";
 import CodeMirror from "@uiw/react-codemirror";
 import { json } from "@codemirror/lang-json";
 import { oneDark } from "@codemirror/theme-one-dark";
-import { BookmarkPlus, Play, Table2, Braces, Loader2, SlidersHorizontal, PanelLeftClose, Info } from "lucide-react";
+import { BookmarkPlus, Play, Square, Table2, Braces, Loader2, SlidersHorizontal, PanelLeftClose, Info } from "lucide-react";
 import { useAppStore } from "../store";
 import type { ParamCase } from "../types";
 import { buildDefaults, pruneArgs, SchemaForm, type FormValue } from "./SchemaForm";
@@ -23,8 +23,9 @@ export function ParamPane() {
     selectedNodeId,
     tools,
     selectedToolName,
-    running,
+    runningKey,
     runTool,
+    cancelRun,
     toolParams,
     cases,
     saveToolParam,
@@ -52,6 +53,10 @@ export function ParamPane() {
 
   /** 缓存/Case 的 key */
   const paramKey = selectedNodeId != null && selectedToolName ? `${selectedNodeId}:${selectedToolName}` : null;
+  /** 当前工具是否正在调用中（决定运行按钮是否变成「停止」） */
+  const running = paramKey != null && runningKey === paramKey;
+  /** 是否有任意工具正在调用（同一时间只允许一个调用，其他工具运行按钮置灰） */
+  const busy = runningKey != null;
   const myCases = paramKey ? (cases[paramKey] ?? []) : [];
 
   const [mode, setMode] = useState<"form" | "json">("form");
@@ -150,7 +155,7 @@ export function ParamPane() {
 
   /** 运行：按当前模式组装入参并调用 */
   const doRun = () => {
-    if (selectedNodeId == null || !selectedToolName) return;
+    if (busy || selectedNodeId == null || !selectedToolName) return;
     let argsJson: string;
     if (mode === "form") {
       try {
@@ -183,7 +188,7 @@ export function ParamPane() {
   /** ⌘Enter / Ctrl+Enter 快捷运行：表单输入框或 JSON 编辑器内均可直达，不必移鼠标点「运行」 */
   const handleRunShortcut = (e: React.KeyboardEvent) => {
     if (e.key !== "Enter" || !(e.metaKey || e.ctrlKey)) return;
-    if (isImeComposing(e) || running) return;
+    if (isImeComposing(e) || busy) return;
     e.preventDefault();
     doRun();
   };
@@ -242,6 +247,7 @@ export function ParamPane() {
 
       <ParamFooter
         running={running}
+        busy={busy}
         cases={myCases}
         namingCase={namingCase}
         caseName={caseName}
@@ -252,6 +258,7 @@ export function ParamPane() {
         onApplyCase={applyCase}
         onOpenCaseMgr={() => setCaseMgrOpen(true)}
         onRun={doRun}
+        onStop={() => void cancelRun()}
       />
 
       {/* Case 管理弹窗：查看该工具全部 Case，可带入或删除 */}
@@ -455,8 +462,10 @@ function CaseNamingBar({ caseName, onCaseNameChange, onCommit, onCancel }: CaseN
 
 /** 参数栏底部运行条属性 */
 interface ParamFooterProps {
-  /** 工具是否正在调用中 */
+  /** 当前工具是否正在调用中（运行按钮变为「停止」） */
   running: boolean;
+  /** 是否有任意工具正在调用（其他工具运行按钮置灰，避免并发调用） */
+  busy: boolean;
   /** 当前工具已保存的参数 Case 列表 */
   cases: ParamCase[];
   /** 是否处于保存 Case 的命名输入态 */
@@ -477,6 +486,8 @@ interface ParamFooterProps {
   onOpenCaseMgr: () => void;
   /** 触发运行 */
   onRun: () => void;
+  /** 停止当前进行中的调用 */
+  onStop: () => void;
 }
 
 /**
@@ -491,6 +502,7 @@ interface ParamFooterProps {
  * ```tsx
  * <ParamFooter
  *   running={false}
+ *   busy={false}
  *   cases={myCases}
  *   namingCase={false}
  *   caseName=""
@@ -501,11 +513,13 @@ interface ParamFooterProps {
  *   onApplyCase={applyCase}
  *   onOpenCaseMgr={() => setCaseMgrOpen(true)}
  *   onRun={doRun}
+ *   onStop={cancelRun}
  * />
  * ```
  */
 function ParamFooter({
   running,
+  busy,
   cases,
   namingCase,
   caseName,
@@ -516,6 +530,7 @@ function ParamFooter({
   onApplyCase,
   onOpenCaseMgr,
   onRun,
+  onStop,
 }: ParamFooterProps) {
   return (
     <div className="@container flex h-12 shrink-0 items-center justify-between gap-2 border-t border-line px-3">
@@ -580,12 +595,25 @@ function ParamFooter({
                 <BookmarkPlus size={14} />
               </button>
             </Tooltip>
-            <Tooltip content={`运行（${IS_MAC ? "⌘" : "Ctrl+"}Enter）`} side="top" align="end">
-              <button type="button" className="btn-primary h-8 gap-1.5" onClick={onRun} disabled={running}>
-                {running ? <Loader2 size={14} className="animate-spin" /> : <Play size={14} />}
-                {running ? "运行中…" : "运行"}
-              </button>
-            </Tooltip>
+            {running ? (
+              <Tooltip content="停止本次调用（结果面板会记一条已取消）" side="top" align="end">
+                <button type="button" className="btn-danger h-8 gap-1.5" onClick={onStop}>
+                  <Square size={12} className="fill-current" />
+                  停止
+                </button>
+              </Tooltip>
+            ) : (
+              <Tooltip
+                content={busy ? "另一工具正在调用中…" : `运行（${IS_MAC ? "⌘" : "Ctrl+"}Enter）`}
+                side="top"
+                align="end"
+              >
+                <button type="button" className="btn-primary h-8 gap-1.5" onClick={onRun} disabled={busy}>
+                  {busy ? <Loader2 size={14} className="animate-spin" /> : <Play size={14} />}
+                  {busy ? "运行中…" : "运行"}
+                </button>
+              </Tooltip>
+            )}
           </div>
         </>
       )}
