@@ -16,10 +16,18 @@
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Folder, Globe, Search, Terminal } from "lucide-react";
+import { Search } from "lucide-react";
 import { useAppStore } from "../store";
 import { searchTreeNodes, type TextRange, type TreeSearchHit } from "../lib/tree";
-import { nodeIconByKey } from "../lib/node-icons";
+import {
+  DefaultFolderIcon,
+  DefaultHttpIcon,
+  DefaultStdioIcon,
+  DEFAULT_FOLDER_COLOR,
+  DEFAULT_HTTP_COLOR,
+  DEFAULT_STDIO_COLOR,
+  nodeIconByKey,
+} from "../lib/node-icons";
 import type { TreeNode } from "../types";
 import { isImeComposing, StatusDot } from "./ui";
 
@@ -56,21 +64,25 @@ function HighlightedText({ text, ranges }: { text: string; ranges: TextRange[] }
 function HitIcon({ node }: { node: TreeNode }) {
   const custom = nodeIconByKey(node.icon);
   if (node.node_type === "folder") {
-    const Icon = custom?.Icon ?? Folder;
-    return <Icon size={14} className="shrink-0 text-inksoft" />;
-  }
-  if (custom) {
+    if (custom) {
+      return <custom.Icon size={16} color={custom.color} trigger="parent" className="shrink-0" />;
+    }
     return (
-      <custom.Icon
-        size={14}
-        className={`shrink-0 ${node.transport_type === "streamable_http" ? "text-violet-500" : "text-emerald-500"}`}
+      <DefaultFolderIcon
+        size={16}
+        color={DEFAULT_FOLDER_COLOR}
+        trigger="parent"
+        className="shrink-0"
       />
     );
   }
+  if (custom) {
+    return <custom.Icon size={16} color={custom.color} trigger="parent" className="shrink-0" />;
+  }
   return node.transport_type === "streamable_http" ? (
-    <Globe size={14} className="shrink-0 text-violet-500" />
+    <DefaultHttpIcon size={16} color={DEFAULT_HTTP_COLOR} trigger="parent" className="shrink-0" />
   ) : (
-    <Terminal size={14} className="shrink-0 text-emerald-500" />
+    <DefaultStdioIcon size={16} color={DEFAULT_STDIO_COLOR} trigger="parent" className="shrink-0" />
   );
 }
 

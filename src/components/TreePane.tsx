@@ -19,7 +19,6 @@ import {
   FolderOpen,
   FolderPlus,
   GitBranch,
-  Globe,
   ListTree,
   Loader2,
   PanelLeftClose,
@@ -33,7 +32,6 @@ import {
   Settings2,
   SlidersHorizontal,
   Square,
-  Terminal,
   Trash2,
   Type,
   Upload,
@@ -42,7 +40,18 @@ import { Dices } from "lucide-react";
 import * as api from "../api";
 import { useAppStore } from "../store";
 import { buildTree, collectIds, siblingNameConflict, zebraFolderIds, type TreeEntry, type TreeSort } from "../lib/tree";
-import { NODE_ICONS, nodeIconByKey, randomNodeIcon } from "../lib/node-icons";
+import {
+  NODE_ICONS,
+  DefaultFolderIcon,
+  DefaultFolderOpenIcon,
+  DEFAULT_FOLDER_COLOR,
+  DefaultHttpIcon,
+  DefaultStdioIcon,
+  DEFAULT_HTTP_COLOR,
+  DEFAULT_STDIO_COLOR,
+  nodeIconByKey,
+  randomNodeIcon,
+} from "../lib/node-icons";
 import type { BranchInfo, ConnStatus, SyncChangeAction, SyncChangeEntry, TreeNode } from "../types";
 import { ConfirmDialog, ContextMenu, Dropdown, EmptyState, GrowTextarea, isImeComposing, MenuItem, Modal, StatusDot, Tooltip } from "./ui";
 import { ServerFormModal } from "./ServerFormModal";
@@ -683,8 +692,14 @@ export function TreePane() {
               onClick={() => setFolderPickerOpen(true)}
             >
               {(() => {
-                const Def = folderIconDef?.Icon ?? Folder;
-                return <Def size={15} />;
+                const Def = folderIconDef?.Icon ?? DefaultFolderIcon;
+                return (
+                  <Def
+                    size={18}
+                    color={folderIconDef?.color ?? DEFAULT_FOLDER_COLOR}
+                    trigger="none"
+                  />
+                );
               })()}
             </button>
           </Tooltip>
@@ -856,7 +871,7 @@ function IconPickerModal({
           const def = nodeIconByKey(current);
           return def ? (
             <span className="flex items-center gap-1 text-[calc(11px*var(--ui-scale))] text-inksoft/70">
-              <def.Icon size={14} /> {def.label}
+              <def.Icon size={16} color={def.color} trigger="none" /> {def.label}
             </span>
           ) : (
             <span className="text-[calc(11px*var(--ui-scale))] text-inksoft/50">默认图标</span>
@@ -893,7 +908,7 @@ function IconPickerModal({
                       : "border-line text-inksoft hover:border-primary/50 hover:bg-hover hover:text-ink"
                   }`}
                 >
-                  <d.Icon size={16} />
+                  <d.Icon size={20} color={d.color} trigger="parent" />
                 </button>
               </Tooltip>
             );
@@ -1555,30 +1570,55 @@ function TreeItem({ entry, depth, onCtx, highlightId, onUserClick, dirtyIds, zeb
                 expanded ? "" : "-rotate-90"
               }`}
             />
-            {/* 自定义图标优先；无自定义时保持默认（展开/收起两态） */}
+            {/* 自定义图标优先；无自定义时默认目录图标（展开/收起两态），Kubai 彩色图标悬浮行时播放微动效 */}
             {customIcon ? (
-              <customIcon.Icon size={14} className="shrink-0 text-inksoft" />
+              <customIcon.Icon
+                size={16}
+                color={customIcon.color}
+                trigger="parent"
+                className="shrink-0"
+              />
             ) : expanded ? (
-              <FolderOpen size={14} className="shrink-0 text-inksoft" />
+              <DefaultFolderOpenIcon
+                size={16}
+                color={DEFAULT_FOLDER_COLOR}
+                trigger="parent"
+                className="shrink-0"
+              />
             ) : (
-              <Folder size={14} className="shrink-0 text-inksoft" />
+              <DefaultFolderIcon
+                size={16}
+                color={DEFAULT_FOLDER_COLOR}
+                trigger="parent"
+                className="shrink-0"
+              />
             )}
           </>
         ) : (
           <>
             <span className="w-[14px] shrink-0" />
-            {/* 按传输协议着色标识：stdio=终端绿，Streamable HTTP=地球紫（自定义图标同色，视觉体系不乱） */}
+            {/* 自定义图标用自己的语义色；默认图标按传输协议着色：stdio=终端绿，Streamable HTTP=地球紫 */}
             {customIcon ? (
               <customIcon.Icon
-                size={14}
-                className={`shrink-0 ${
-                  node.transport_type === "streamable_http" ? "text-violet-500" : "text-emerald-500"
-                }`}
+                size={16}
+                color={customIcon.color}
+                trigger="parent"
+                className="shrink-0"
               />
             ) : node.transport_type === "streamable_http" ? (
-              <Globe size={14} className="shrink-0 text-violet-500" />
+              <DefaultHttpIcon
+                size={16}
+                color={DEFAULT_HTTP_COLOR}
+                trigger="parent"
+                className="shrink-0"
+              />
             ) : (
-              <Terminal size={14} className="shrink-0 text-emerald-500" />
+              <DefaultStdioIcon
+                size={16}
+                color={DEFAULT_STDIO_COLOR}
+                trigger="parent"
+                className="shrink-0"
+              />
             )}
           </>
         )}

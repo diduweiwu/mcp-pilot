@@ -35,6 +35,9 @@ importers:
       allotment:
         specifier: ^1.20.6
         version: 1.20.6(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      kubai-icons-react:
+        specifier: ^0.30.0
+        version: 0.30.0(react@19.3.1)
       lucide-react:
         specifier: ^1.70.0
         version: 1.70.0(@types/react@19.3.0)(react@19.3.1)
@@ -693,6 +696,14 @@ packages:
   jiti@2.7.0:
     resolution: {integrity: sha512-AC/7JofJvZGrrneWNaEnJeOLUx+JlGt7tNa0wZiRPT4MY1wmfKjt2+6O2p2uz2+skll8OZZmJMNqeke7kKbNgQ==}
     hasBin: true
+
+  kubai-icons-react@0.30.0:
+    resolution: {integrity: sha512-/7oIBXESXYr8Z16N0MJ1EFWlrs4J4MgTHRB3VnYYCnZYEL0/U3SHmnZlwFaiCxJu01E3yog2iaezu1Xl/QxJ7w==}
+    peerDependencies:
+      react: '>=18'
+
+  kubai-icons@0.30.0:
+    resolution: {integrity: sha512-cIYZ+A9xHJnyVSPWpSgZwwQMRae6FpjuEZ89mS+rYZSmNjkNhqy6g86AZYfluKgx87elPq+j2EcuUXzdImkuig==}
 
   lightningcss-android-arm64@1.33.0:
     resolution: {integrity: sha512-gEpRTalKdosp4Bb8qWtc2iOgE5SeIHlpS1up9bFq2wAyYhl1UdTObYiHe98zEM9SQvSoqQZ1IQD0JNpg3Ml5pg==}
@@ -1415,6 +1426,13 @@ snapshots:
   graceful-fs@4.2.11: {}
 
   jiti@2.7.0: {}
+
+  kubai-icons-react@0.30.0(react@19.3.1):
+    dependencies:
+      kubai-icons: 0.30.0
+      react: 19.3.1
+
+  kubai-icons@0.30.0: {}
 
   lightningcss-android-arm64@1.33.0:
     optional: true

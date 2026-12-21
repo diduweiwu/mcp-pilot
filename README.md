@@ -122,6 +122,8 @@ node examples/http-server.mjs   # Streamable HTTP 演示（端口 3927）
 
 本项目站在开源社区的肩膀上，衷心感谢以下核心组件及其全部传递依赖的作者（各组件的原版权与许可声明随其源码一并分发，如有出入以组件自带的 LICENSE 为准）：
 
+特别感谢 [Kubai Icons](https://github.com/kubai087/kubai-icons) 开源项目：资源树节点使用的全部彩色图标均来自该项目（[icons.kubai.design](https://icons.kubai.design/)，MIT License），感谢作者及全体贡献者让界面更加生动。
+
 **前端**
 
 | 组件 | 用途 | 许可证 |
@@ -131,7 +133,8 @@ node examples/http-server.mjs   # Streamable HTTP 演示（端口 3927）
 | [Tailwind CSS](https://tailwindcss.com) | 原子化样式 | MIT |
 | [CodeMirror 6](https://codemirror.net)（@uiw/react-codemirror） | JSON 编辑器 | MIT |
 | [Allotment](https://github.com/heybourn/allotment) | 四栏可拖拽分栏 | MIT |
-| [lucide](https://lucide.dev)（lucide-react） | 图标库 | ISC |
+| [lucide](https://lucide.dev)（lucide-react） | 界面图标库 | ISC |
+| [Kubai Icons](https://github.com/kubai087/kubai-icons)（kubai-icons-react） | 资源树节点彩色图标 | MIT |
 | [@tauri-apps/api](https://v2.tauri.app) 及官方插件 | 前端 IPC 与系统能力 | Apache-2.0 OR MIT |
 
 **Rust 核心**
