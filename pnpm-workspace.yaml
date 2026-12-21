@@ -1,0 +1,7 @@
+# pnpm 12 默认启用供应链策略：依赖发布需满 24 小时（1440 分钟）才能进入锁文件。
+# Kubai Icons 0.30.0（2026-12-20 发布）是本次新引入并已确认可信的依赖，
+# 显式豁免；待发布满 24 小时后可删除两条豁免。
+minimumReleaseAge: 1440
+minimumReleaseAgeExclude:
+  - kubai-icons-react
+  - kubai-icons
