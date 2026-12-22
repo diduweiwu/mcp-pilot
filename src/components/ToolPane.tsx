@@ -1,11 +1,13 @@
 /**
  * 第二栏：选中 Server 的工具列表（搜索过滤、连接/断开、刷新）。
  */
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertCircle,
+  Check,
   ChevronDown,
   Clock,
+  Copy,
   Globe,
   PanelLeftClose,
   Pencil,
@@ -22,8 +24,9 @@ import {
 } from "lucide-react";
 import { activeEnvName, useAppStore } from "../store";
 import type { TreeNode } from "../types";
+import { copyText } from "../lib/clipboard";
 import { isSensitiveKey, parseSensitiveKeys } from "../lib/sensitive";
-import { Collapse, EmptyState, StatusDot, Tooltip } from "./ui";
+import { EmptyState, StatusDot, Tooltip, useClickOutside } from "./ui";
 import { ServerFormModal } from "./ServerFormModal";
 
 /** 工具列表栏 */
@@ -32,6 +35,8 @@ export function ToolPane() {
     useAppStore();
 
   const [keyword, setKeyword] = useState("");
+  /** 未连接态配置摘要的「编辑配置」弹窗开关（提在摘要面板外，弹窗不随摘要重渲染卸载） */
+  const [editOpen, setEditOpen] = useState(false);
   /** 描述已展开的工具名集合（描述超两行截断，点角标查看全文） */
   const [expandedDescs, setExpandedDescs] = useState<Set<string>>(new Set());
 
@@ -170,7 +175,9 @@ export function ToolPane() {
 
       {/* 未连接：显示配置摘要面板（单击节点即出现）；已连接：工具列表 */}
       <div className="flex-1 overflow-y-auto p-1.5">
-        {status !== "connected" && <ServerSummary node={node} status={status} />}
+        {status !== "connected" && (
+          <ServerSummary node={node} status={status} onEdit={() => setEditOpen(true)} />
+        )}
         {status === "connected" &&
           (filtered.length === 0 ? (
             <EmptyState text={keyword ? "没有匹配的工具。" : "该 Server 未提供任何工具。"} />
@@ -234,14 +241,34 @@ export function ToolPane() {
           })
         ))}
       </div>
+
+      {/* 未连接态的「编辑配置」弹窗：放在摘要面板外，避免与悬浮配置浮层的点击外部关闭互相影响 */}
+      {editOpen && <ServerFormModal parentId={null} onClose={() => setEditOpen(false)} />}
     </PaneWrap>
   );
 }
 
-/** 已连接状态顶部的可折叠配置条：默认收起，点击展开完整配置摘要 */
+/**
+ * 已连接状态顶部的配置条：默认收起，点击后以悬浮下拉浮层展示完整配置摘要，
+ * 绝对定位盖在下方工具列表之上，不挤压列表布局。
+ */
 function ConnectedConfigBar({ node }: { node: TreeNode }) {
   const cfg = useAppStore((s) => s.serverConfigs[node.id]);
   const [open, setOpen] = useState(false);
+  /** 编辑配置弹窗开关（放在浮层外，打开弹窗时先收起浮层，弹窗不随浮层卸载） */
+  const [editOpen, setEditOpen] = useState(false);
+  const rootRef = useClickOutside<HTMLDivElement>(() => setOpen(false));
+
+  /* Esc 关闭浮层（过滤输入法组合态） */
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !e.isComposing && e.keyCode !== 229) setOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open]);
+
   /* 配置尚未异步加载完成时只渲染骨架条 */
   if (!cfg) {
     return (
@@ -251,9 +278,10 @@ function ConnectedConfigBar({ node }: { node: TreeNode }) {
     );
   }
   return (
-    <div className="mb-1">
+    <div className="relative mb-1" ref={rootRef}>
       <button
         className="flex w-full items-center justify-between rounded-md border border-line bg-panel2 px-2 py-1.5 text-[calc(12px*var(--ui-scale))] text-inksoft transition-colors hover:text-ink"
+        aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
       >
         <span className="flex items-center gap-1.5">
@@ -264,10 +292,20 @@ function ConnectedConfigBar({ node }: { node: TreeNode }) {
           className={`transition-transform duration-200 ${open ? "rotate-180" : ""}`}
         />
       </button>
-      {/* 摘要展开/收起：Collapse 双向动画（收起不卸载，保留内容状态） */}
-      <Collapse open={open} className="mt-1">
-        <ServerSummary node={node} status="connected" />
-      </Collapse>
+      {/* 悬浮下拉：绝对定位 + 自身滚动，覆盖在工具列表上方而不改变其布局 */}
+      {open && (
+        <div className="card anim-pop-in absolute left-0 right-0 top-full z-30 mt-1 max-h-[calc(100vh-160px)] overflow-y-auto shadow-xl">
+          <ServerSummary
+            node={node}
+            status="connected"
+            onEdit={() => {
+              setOpen(false);
+              setEditOpen(true);
+            }}
+          />
+        </div>
+      )}
+      {editOpen && <ServerFormModal parentId={null} onClose={() => setEditOpen(false)} />}
     </div>
   );
 }
@@ -339,13 +377,93 @@ function rowsOf(json?: string | null): Array<[string, string]> {
 
 /** 敏感值的摘要展示形态：固定星号，不显示真实内容 */
 const MASKED_VALUE = "******";
-/** 摘要行 */
-function SummaryRow({ label, children }: { label: string; children: React.ReactNode }) {
+
+/** 键值对行数组 -> 缩进 JSON 字符串（供摘要复制按钮复制完整配置值） */
+function rowsToJson(rows: Array<[string, string]>): string {
+  return JSON.stringify(Object.fromEntries(rows), null, 2);
+}
+
+/** 摘要行：标签行右侧带复制按钮（有可复制值时显示），点击复制并反馈成功/失败 */
+function SummaryRow({
+  label,
+  labelExtra,
+  copyValue,
+  copyTitle,
+  truncate = false,
+  fullText,
+  children,
+}: {
+  label: string;
+  /** 标签右侧附加元素（如协议徽章） */
+  labelExtra?: React.ReactNode;
+  /** 复制内容；无值或占位态不传，不显示复制按钮 */
+  copyValue?: string;
+  /** 悬浮提示文案（默认「复制{label}」） */
+  copyTitle?: string;
+  /** 单行截断显示（超出宽度显示省略号） */
+  truncate?: boolean;
+  /** 截断时悬浮展示的完整文本 */
+  fullText?: string;
+  children: React.ReactNode;
+}) {
+  const [copyState, setCopyState] = useState<"idle" | "ok" | "fail">("idle");
+  const timerRef = useRef<number | undefined>(undefined);
+
+  /* 卸载时清理复位定时器，避免对已卸载组件 setState */
+  useEffect(() => () => window.clearTimeout(timerRef.current), []);
+
+  /** 复制内容并短暂展示结果图标 */
+  const handleCopy = async () => {
+    if (!copyValue) return;
+    const ok = await copyText(copyValue);
+    setCopyState(ok ? "ok" : "fail");
+    window.clearTimeout(timerRef.current);
+    timerRef.current = window.setTimeout(() => setCopyState("idle"), 1200);
+  };
+
+  const copyLabel = copyTitle ?? `复制${label}`;
+  const content = truncate ? (
+    <span className="min-w-0 flex-1 truncate">{children}</span>
+  ) : (
+    children
+  );
   return (
     <div className="mb-1.5">
-      <div className="mb-0.5 text-[calc(11px*var(--ui-scale))] text-inksoft/70">{label}</div>
-      <div className="rounded-md bg-panel2 px-2 py-1 font-mono text-[calc(12px*var(--ui-scale))] break-all selectable">
-        {children}
+      <div className="mb-0.5 flex items-center gap-1.5">
+        <span className="shrink-0 text-[calc(11px*var(--ui-scale))] text-inksoft/70">{label}</span>
+        {labelExtra}
+        <span className="flex-1" />
+        {copyValue && (
+          <Tooltip content={copyState === "fail" ? "复制失败" : copyLabel} side="top" align="end">
+            <button
+              type="button"
+              className="rounded p-0.5 text-inksoft/60 transition-colors hover:bg-hover hover:text-ink"
+              aria-label={copyLabel}
+              onClick={() => void handleCopy()}
+            >
+              {copyState === "ok" ? (
+                <Check size={11} className="text-ok" />
+              ) : copyState === "fail" ? (
+                <AlertCircle size={11} className="text-err" />
+              ) : (
+                <Copy size={11} />
+              )}
+            </button>
+          </Tooltip>
+        )}
+      </div>
+      <div
+        className={`rounded-md bg-panel2 px-2 py-1 font-mono text-[calc(12px*var(--ui-scale))] selectable ${
+          truncate ? "flex min-w-0" : "break-all"
+        }`}
+      >
+        {truncate && fullText ? (
+          <Tooltip content={fullText} className="min-w-0 w-full">
+            {content}
+          </Tooltip>
+        ) : (
+          content
+        )}
       </div>
     </div>
   );
@@ -355,15 +473,23 @@ function SummaryRow({ label, children }: { label: string; children: React.ReactN
  * Server 配置摘要面板。
  *
  * - 未连接：显示连接信息 + 「连接」「编辑配置」按钮；
- * - 已连接（折叠条展开时）：显示同样信息，底部按钮换为「重新连接」「断开」。
+ * - 已连接（悬浮配置浮层展开时）：显示同样信息，底部按钮换为「重连」「断开」「编辑配置」同行。
  */
-function ServerSummary({ node, status }: { node: TreeNode; status: string }) {
+function ServerSummary({
+  node,
+  status,
+  onEdit,
+}: {
+  node: TreeNode;
+  status: string;
+  /** 打开编辑配置弹窗（由父级持有弹窗状态，避免浮层关闭时连带卸载弹窗） */
+  onEdit: () => void;
+}) {
   const cfg = useAppStore((s) => s.serverConfigs[node.id]);
   const callTimeoutSecs = useAppStore((s) => s.callTimeoutSecs);
   const { connect, cancelConnect, disconnect, refreshTools } = useAppStore();
   /** 当前全局环境名（连接时配置里的 {{}} 引用按它插值；空串 = 未选择） */
   const envName = useAppStore((s) => activeEnvName(s));
-  const [editOpen, setEditOpen] = useState(false);
   const connected = status === "connected";
 
   if (!cfg) {
@@ -379,41 +505,75 @@ function ServerSummary({ node, status }: { node: TreeNode; status: string }) {
   const connecting = status === "connecting";
   /** 实际生效的调用超时（毫秒）：Server 配置与全局设置（秒）取较大者，与后端 call_tool 一致 */
   const effectiveTimeoutMs = Math.max(cfg.timeout_ms, callTimeoutSecs * 1000);
+  const headerRows = rowsOf(cfg.headers);
+  const envRows = rowsOf(cfg.env);
+  const urlValue = cfg.url?.trim() ? cfg.url : undefined;
+  /** 传输类型徽章：放在首行配置（服务地址 / 启动命令）标签右侧 */
+  const transportBadge = (
+    <span
+      className={`chip shrink-0 whitespace-nowrap ${
+        isHttp ? "bg-violet-500/10 text-violet-500" : "bg-emerald-500/10 text-emerald-500"
+      }`}
+    >
+      {isHttp ? <Globe size={11} /> : <Terminal size={11} />}
+      {isHttp ? "Streamable HTTP" : "stdio"}
+    </span>
+  );
 
   return (
     <div className="anim-fade-in p-2">
-      {/* 传输类型徽章 + 当前环境 + 停用标记 */}
-      <div className="mb-2.5 flex items-center gap-1.5">
-        <span
-          className={`chip ${
-            isHttp ? "bg-violet-500/10 text-violet-500" : "bg-emerald-500/10 text-emerald-500"
-          }`}
-        >
-          {isHttp ? <Globe size={11} /> : <Terminal size={11} />}
-          {isHttp ? "Streamable HTTP" : "stdio"}
-        </span>
-        {envName && (
-          <span className="chip bg-primarysoft text-primarystrong" title={`连接时按环境「${envName}」解析 {{变量名}} 引用`}>
-            环境：{envName}
-          </span>
-        )}
-        {!cfg.enabled && <span className="chip bg-warn/10 text-warn">已停用</span>}
-      </div>
+      {/* 当前环境 + 停用标记 */}
+      {(envName || !cfg.enabled) && (
+        <div className="mb-2.5 flex items-center gap-1.5">
+          {envName && (
+            <span className="chip bg-primarysoft text-primarystrong" title={`连接时按环境「${envName}」解析 {{变量名}} 引用`}>
+              环境：{envName}
+            </span>
+          )}
+          {!cfg.enabled && <span className="chip bg-warn/10 text-warn">已停用</span>}
+        </div>
+      )}
 
       {/* 主要连接信息 */}
       {isHttp ? (
-        <SummaryRow label="服务地址">{cfg.url ?? "（未配置）"}</SummaryRow>
+        <SummaryRow
+          label="服务地址"
+          labelExtra={transportBadge}
+          copyValue={urlValue}
+          truncate
+          fullText={urlValue}
+        >
+          {cfg.url ?? "（未配置）"}
+        </SummaryRow>
       ) : (
         <>
-          <SummaryRow label="启动命令">{cfg.command ?? "（未配置）"}</SummaryRow>
-          {cfg.args?.trim() && <SummaryRow label="参数">{cfg.args}</SummaryRow>}
-          {cfg.working_dir?.trim() && <SummaryRow label="工作目录">{cfg.working_dir}</SummaryRow>}
+          <SummaryRow
+            label="启动命令"
+            labelExtra={transportBadge}
+            copyValue={cfg.command?.trim() ? cfg.command : undefined}
+          >
+            {cfg.command ?? "（未配置）"}
+          </SummaryRow>
+          {cfg.args?.trim() && (
+            <SummaryRow label="参数" copyValue={cfg.args}>
+              {cfg.args}
+            </SummaryRow>
+          )}
+          {cfg.working_dir?.trim() && (
+            <SummaryRow label="工作目录" copyValue={cfg.working_dir}>
+              {cfg.working_dir}
+            </SummaryRow>
+          )}
         </>
       )}
 
-      {rowsOf(cfg.headers).length > 0 && (
-        <SummaryRow label="请求头">
-          {rowsOf(cfg.headers).map(([k, v]) => (
+      {headerRows.length > 0 && (
+        <SummaryRow
+          label="请求头"
+          copyValue={rowsToJson(headerRows)}
+          copyTitle="复制请求头 JSON（含敏感头明文，注意粘贴场合）"
+        >
+          {headerRows.map(([k, v]) => (
             <div key={k} className="mb-0.5">
               <span className="text-primarystrong">{k}:</span>{" "}
               {isSensitiveKey(parseSensitiveKeys(cfg.sensitive_headers), k) ? (
@@ -427,9 +587,9 @@ function ServerSummary({ node, status }: { node: TreeNode; status: string }) {
           ))}
         </SummaryRow>
       )}
-      {rowsOf(cfg.env).length > 0 && (
-        <SummaryRow label="环境变量">
-          {rowsOf(cfg.env).map(([k, v]) => (
+      {envRows.length > 0 && (
+        <SummaryRow label="环境变量" copyValue={rowsToJson(envRows)} copyTitle="复制环境变量 JSON">
+          {envRows.map(([k, v]) => (
             <div key={k} className="mb-0.5">
               <span className="text-primarystrong">{k}:</span> {v}
             </div>
@@ -449,27 +609,31 @@ function ServerSummary({ node, status }: { node: TreeNode; status: string }) {
         </div>
       )}
 
-      {/* 操作：已连接 -> 重新连接 / 断开；未连接 -> 连接 / 编辑配置 */}
+      {/* 操作：已连接 -> 重连 / 断开 / 编辑配置同一行；未连接 -> 连接 / 编辑配置 */}
       {connected ? (
-        <>
-          <div className="grid grid-cols-2 gap-1.5">
-            <button
-              className="btn-primary h-9"
-              disabled={connecting}
-              onClick={() => void refreshTools(node.id)}
-              title="断开并重新连接（刷新工具列表）"
-            >
-              <RefreshCw size={14} className={connecting ? "animate-spin" : ""} />
-              {connecting ? "连接中…" : "重新连接"}
-            </button>
-            <button className="btn-ghost h-9" onClick={() => void disconnect(node.id)}>
-              <Unplug size={14} /> 断开
-            </button>
-          </div>
-          <button className="btn-ghost mt-1.5 h-8 w-full" onClick={() => setEditOpen(true)}>
-            <Pencil size={13} /> 编辑配置
+        <div className="grid grid-cols-[1fr_1fr_auto] gap-1">
+          <button
+            className="btn-primary h-8 !px-1 gap-1 whitespace-nowrap text-[calc(12px*var(--ui-scale))]"
+            disabled={connecting}
+            onClick={() => void refreshTools(node.id)}
+            title="断开并重新连接（刷新工具列表）"
+          >
+            <RefreshCw size={13} className={connecting ? "animate-spin" : ""} />
+            {connecting ? "连接中…" : "重连"}
           </button>
-        </>
+          <button
+            className="btn-ghost h-8 !px-1 whitespace-nowrap text-[calc(12px*var(--ui-scale))]"
+            onClick={() => void disconnect(node.id)}
+          >
+            断开
+          </button>
+          <button
+            className="btn-ghost h-8 !px-1 whitespace-nowrap text-[calc(12px*var(--ui-scale))]"
+            onClick={onEdit}
+          >
+            <Pencil size={12} /> 编辑配置
+          </button>
+        </div>
       ) : (
         <>
           {connecting ? (
@@ -491,7 +655,7 @@ function ServerSummary({ node, status }: { node: TreeNode; status: string }) {
           <button
             className="btn-ghost mt-1.5 h-8 w-full"
             disabled={connecting}
-            onClick={() => setEditOpen(true)}
+            onClick={onEdit}
           >
             <Pencil size={13} /> 编辑配置
           </button>
@@ -500,8 +664,6 @@ function ServerSummary({ node, status }: { node: TreeNode; status: string }) {
           </p>
         </>
       )}
-
-      {editOpen && <ServerFormModal parentId={null} onClose={() => setEditOpen(false)} />}
     </div>
   );
 }

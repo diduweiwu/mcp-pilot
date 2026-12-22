@@ -546,6 +546,8 @@ interface TooltipProps {
   align?: "start" | "end";
   /** 置 true 时禁用悬浮提示（如点击已弹出内容相同的面板时避免重复展示）；默认 false */
   disabled?: boolean;
+  /** 触发元素外层包装 span 的附加类名（如 w-full 让截断文本撑满容器） */
+  className?: string;
 }
 
 /**
@@ -577,6 +579,7 @@ export function Tooltip({
   side = "bottom",
   align = "start",
   disabled = false,
+  className = "",
 }: TooltipProps) {
   const [show, setShow] = useState(false);
   /** 气泡 fixed 定位坐标（显示后由布局 effect 按气泡实际尺寸精修） */
@@ -662,7 +665,7 @@ export function Tooltip({
   };
 
   return (
-    <span className="relative inline-flex" ref={wrapRef} onMouseEnter={handleEnter} onMouseLeave={handleLeave}>
+    <span className={`relative inline-flex ${className}`} ref={wrapRef} onMouseEnter={handleEnter} onMouseLeave={handleLeave}>
       {children}
       {show && !disabled && pos &&
         createPortal(
