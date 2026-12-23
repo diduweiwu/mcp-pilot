@@ -24,8 +24,14 @@
 /* 亮色主题（默认） */
 :root {
   /* 界面缩放系数（设置 → 外观 → 界面大小）：1 = 标准，JS 把所选档位写入根元素内联值；
-     全站字号 / emoji 统一写成 calc(Npx * var(--ui-scale))，改这一处即可整体放大缩小 */
+     全站字号 / emoji 统一写成 calc(Npx * var(--ui-scale))，组件高度/间距通过覆盖
+     Tailwind 的 --spacing（见下），图标通过 svg zoom，改这一处即可整体放大缩小 */
   --ui-scale: 1;
+
+  /* 组件高度 / 内边距 / 间距统一随界面缩放：Tailwind v4 的 spacing 工具类均按
+     calc(var(--spacing) * N) 计算，覆盖主题默认的 0.25rem 即可让 h-* / px-* /
+     py-* / gap-* 等与字号同步放大，无需逐个改类名（覆盖 theme 层默认值） */
+  --spacing: calc(0.25rem * var(--ui-scale));
 
   --c-bg: #f4f6fa;
   --c-panel: #ffffff;
@@ -87,6 +93,15 @@ body {
   user-select: none;
   /* 非输入区域统一箭头光标（避免顶栏/文字上出现 I-beam，对齐原生应用观感） */
   cursor: default;
+}
+
+/* 图标统一随界面缩放：lucide / kubai 图标以 SVG 的 width/height 属性定尺寸（数值写死在各处 JSX），
+   CSS zoom 会同时放大绘制尺寸与布局占位，因此无需逐个改 size={N}；仅作用于图标自身，
+   不影响 JS 中的指针坐标/弹层测量（图标不作为定位锚点容器） */
+svg.lucide,
+svg.kubai-icon,
+svg.icon-scaled {
+  zoom: var(--ui-scale);
 }
 
 /* 输入类元素允许选中并显示文本光标 */
@@ -199,11 +214,20 @@ input[type="radio"]:disabled {
   from { opacity: 1; transform: translate(-50%, 0); }
   to { opacity: 0; transform: translate(-50%, -24px); }
 }
+/* 顶部通知条入场：从上方滑入（水平居中由 Tailwind -translate-x-1/2 承担，
+   故此处只做纵向位移 + 淡入，不碰 X 轴） */
+@keyframes mcp-top-toast-in {
+  from { opacity: 0; transform: translate(-50%, -8px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
 .anim-top-drawer-in {
   animation: mcp-top-drawer-in 0.26s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 .anim-top-drawer-out {
   animation: mcp-top-drawer-out 0.2s cubic-bezier(0.4, 0, 1, 1) both;
+}
+.anim-top-toast-in {
+  animation: mcp-top-toast-in 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 /* 树形目录展开/收起：grid-rows 高度过渡（0fr -> 1fr），无需测高 */

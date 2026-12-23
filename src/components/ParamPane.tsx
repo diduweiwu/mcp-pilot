@@ -12,6 +12,7 @@ import { useAppStore } from "../store";
 import type { ParamCase } from "../types";
 import { buildDefaults, pruneArgs, SchemaForm, type FormValue } from "./SchemaForm";
 import { EmptyState, isImeComposing, Modal, SearchSelect, Tooltip } from "./ui";
+import { scaledCssPx } from "../theme";
 
 /** 是否 macOS（快捷键提示文案用：运行 ⌘Enter，其余平台 Ctrl+Enter；与 TopBar 同款判断） */
 const IS_MAC = navigator.userAgent.includes("Mac");
@@ -215,7 +216,7 @@ export function ParamPane() {
           <div className="overflow-hidden rounded-md border border-line">
             <CodeMirror
               value={jsonText}
-              height="320px"
+              height={scaledCssPx(320)}
               extensions={[json()]}
               theme={isDark ? oneDark : "light"}
               basicSetup={{ foldGutter: false, lineNumbers: true }}
@@ -272,7 +273,7 @@ export function ParamPane() {
           <p className="py-8 text-center text-[calc(13px*var(--ui-scale))] leading-relaxed text-inksoft">
             还没有保存的 Case。
             <br />
-            填写参数后点击底部 <BookmarkPlus size={13} className="inline align-[-2px]" /> 按钮即可把当前参数保存为 Case。
+            填写参数后点击底部 <BookmarkPlus size={13} className="inline align-[calc(-2px*var(--ui-scale))]" /> 按钮即可把当前参数保存为 Case。
           </p>
         ) : (
           <div className="space-y-1.5">
@@ -430,7 +431,7 @@ function CaseNamingBar({ caseName, onCaseNameChange, onCommit, onCancel }: CaseN
           </span>
         </Tooltip>
         <input
-          className="field h-8 min-w-0 flex-1 max-w-[220px] !py-0.5"
+          className="field h-8 min-w-0 flex-1 max-w-[calc(220px*var(--ui-scale))] !py-0.5"
           autoFocus
           placeholder="Case 名称"
           value={caseName}
@@ -561,7 +562,7 @@ function ParamFooter({
                 <SearchSelect
                   placeholder="选择 Case…"
                   side="top"
-                  className="min-w-0 flex-1 max-w-[200px]"
+                  className="min-w-0 flex-1 max-w-[calc(200px*var(--ui-scale))]"
                   buttonClassName="h-8"
                   options={cases.map((c) => ({ value: c.name, label: c.name }))}
                   onSelect={(name) => {

@@ -163,7 +163,7 @@ export function ResultPane() {
           EmptyState 的 icon 锚定区与其他两栏（无底部占位条）等高，三栏空态 icon/文字水平对齐；
           非空态不加，保证列表滚动底缘不被日志条遮挡 */}
       {tab === "results" ? (
-        <div className={`flex-1 overflow-y-auto p-2 ${results.length === 0 && !running ? "-mb-[33px]" : ""}`}>
+        <div className={`flex-1 overflow-y-auto p-2 ${results.length === 0 && !running ? "-mb-[calc(33px*var(--ui-scale))]" : ""}`}>
           {results.length === 0 && !running ? (
             <EmptyState
               icon={<Braces size={36} strokeWidth={1.2} />}
@@ -314,7 +314,7 @@ function HistoryPanel({ onExpand }: { onExpand: (entry: HistoryEntry) => void })
 
       {/* 列表：滚动到底触发动态加载更早的记录（空态时同结果 tab 负 margin 补偿日志条占位，切 tab 时 icon 不跳） */}
       <div
-        className={`flex-1 overflow-y-auto p-2 ${filtered.length === 0 ? "-mb-[33px]" : ""}`}
+        className={`flex-1 overflow-y-auto p-2 ${filtered.length === 0 ? "-mb-[calc(33px*var(--ui-scale))]" : ""}`}
         onScroll={(e) => {
           const el = e.currentTarget;
           if (el.scrollHeight - el.scrollTop - el.clientHeight < 60) void loadMoreHistory();
@@ -417,7 +417,7 @@ function StarPanel({ onExpand }: { onExpand: (entry: HistoryEntry) => void }) {
         </div>
       </div>
 
-      <div className={`flex-1 overflow-y-auto p-2 ${filtered.length === 0 ? "-mb-[33px]" : ""}`}>
+      <div className={`flex-1 overflow-y-auto p-2 ${filtered.length === 0 ? "-mb-[calc(33px*var(--ui-scale))]" : ""}`}>
         {filtered.length === 0 ? (
           <EmptyState
             icon={<Star size={36} strokeWidth={1.2} />}
@@ -696,7 +696,7 @@ function HeaderRowsView({
   revealSecrets?: boolean;
 }) {
   return (
-    <div className="max-h-[132px] overflow-y-auto py-2 font-mono text-[calc(12px*var(--ui-scale))] leading-relaxed">
+    <div className="max-h-[calc(132px*var(--ui-scale))] overflow-y-auto py-2 font-mono text-[calc(12px*var(--ui-scale))] leading-relaxed">
       {rows.map(([k, v, sensitive]) => {
         const masked = sensitive && !revealSecrets;
         return (
@@ -967,7 +967,7 @@ function ResultCard({
               }
             >
               <div className="flex items-start gap-1.5 px-2.5 py-2 font-mono text-[calc(12px*var(--ui-scale))] leading-relaxed">
-                <Link2 size={12} className="mt-[3px] shrink-0 text-inksoft" />
+                <Link2 size={12} className="mt-[calc(3px*var(--ui-scale))] shrink-0 text-inksoft" />
                 <span className="break-all text-inksoft selectable">{requestUrl}</span>
               </div>
             </CollapsibleSection>
@@ -1005,7 +1005,7 @@ function ResultCard({
             title="请求 · 入参"
             right={<CopyBtn state={argsCopyState} title="复制入参 JSON" onCopy={copyArgs} />}
           >
-            <pre className="max-h-[120px] overflow-y-auto whitespace-pre-wrap break-all px-2.5 py-2 font-mono text-[calc(12px*var(--ui-scale))] leading-relaxed text-inksoft selectable">
+            <pre className="max-h-[calc(120px*var(--ui-scale))] overflow-y-auto whitespace-pre-wrap break-all px-2.5 py-2 font-mono text-[calc(12px*var(--ui-scale))] leading-relaxed text-inksoft selectable">
               {formattedArgs}
             </pre>
           </CollapsibleSection>
@@ -1036,7 +1036,7 @@ function ResultCard({
               </>
             }
           >
-            <div className="max-h-[300px] overflow-y-auto p-2.5">
+            <div className="max-h-[calc(300px*var(--ui-scale))] overflow-y-auto p-2.5">
               <ResponseBody result={result} structured={structured} tab={tab} view={view} />
             </div>
           </CollapsibleSection>
@@ -1253,7 +1253,7 @@ function ResultDrawer({ entry, onClose }: { entry: HistoryEntry; onClose: () => 
       />
       {/* 面板：右侧滑入，关闭时对称滑出 */}
       <div
-        className={`fixed inset-y-0 right-0 z-50 flex w-[min(1080px,94vw)] flex-col border-l border-line bg-panel shadow-2xl ${
+        className={`fixed inset-y-0 right-0 z-50 flex w-[min(calc(1080px*var(--ui-scale)),94vw)] flex-col border-l border-line bg-panel shadow-2xl ${
           closing ? "anim-drawer-out" : "anim-drawer-in"
         }`}
       >
@@ -1394,7 +1394,7 @@ function LogPanel({ open, toggle }: LogPanelProps) {
               {visibleLogs.map((l, i) => (
                 <div key={i} className="flex items-start gap-2 py-0.5 font-mono text-[calc(11.5px*var(--ui-scale))] leading-relaxed selectable">
                   <span className="shrink-0 text-inksoft/50">{l.time}</span>
-                  <span className={`mt-[5px] h-1.5 w-1.5 shrink-0 rounded-full ${dotCls[l.level]}`} />
+                  <span className={`mt-[calc(5px*var(--ui-scale))] h-1.5 w-1.5 shrink-0 rounded-full ${dotCls[l.level]}`} />
                   <span className={`break-all ${levelCls[l.level]}`}>{l.message}</span>
                 </div>
               ))}

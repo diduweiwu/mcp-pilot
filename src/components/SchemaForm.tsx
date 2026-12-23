@@ -178,7 +178,7 @@ function SchemaField({
       return (
         <Row label={label} required={required} desc={schema.description}>
           <button
-            className={`flex h-[30px] w-14 items-center rounded-full border px-0.5 transition-colors ${
+            className={`flex h-[calc(30px*var(--ui-scale))] w-14 items-center rounded-full border px-0.5 transition-colors ${
               value ? "justify-end border-primary bg-primarysoft" : "justify-start border-line bg-panel2"
             }`}
             onClick={() => onChange(!value)}

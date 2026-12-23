@@ -1,10 +1,11 @@
 /**
- * 主题：明暗模式与主题色管理。
+ * 主题：明暗模式、主题色与界面大小管理。
  *
  * 主题色（accent color）为可选项（设置 → 外观），色值写入根元素 CSS 变量
  * --c-primary；按钮、选中高亮、悬浮反馈等全部从该变量派生（见 index.css）。
  * 明暗模式支持 亮色 / 暗色 / 跟随系统 三态，选择持久化到后端 settings。
  */
+import { useSyncExternalStore } from "react";
 
 /** 明暗模式：system = 跟随系统 */
 export type ThemeMode = "light" | "dark" | "system";
@@ -59,7 +60,7 @@ export const THEME_MODE_OPTIONS: Array<{ key: ThemeMode; label: string }> = [
 
 /**
  * 界面大小选项（设置 → 外观）：key 持久化到 settings，scale 写入根元素
- * CSS 变量 --ui-scale；全站字号 / emoji 以 calc(Npx * var(--ui-scale)) 缩放。
+ * CSS 变量 --ui-scale；全站字号、组件高度/间距与图标统一随 --ui-scale 缩放。
  *
  * 标准 = 现有尺寸（scale 1），后四档逐级放大约 10% / 20% / 35% / 50%。
  */
@@ -84,6 +85,9 @@ export function resolveUiScale(key: string | undefined): number | undefined {
   return UI_SCALE_OPTIONS.find((o) => o.key === key)?.scale;
 }
 
+/** 界面大小变化事件（JS 定位/测高类组件订阅后重算内联像素值） */
+const UI_SCALE_CHANGE_EVENT = "mcp-ui-scale-change";
+
 /**
  * 应用界面大小：把缩放系数写入根元素内联 CSS 变量 --ui-scale（优先级高于 :root 默认 1）。
  *
@@ -98,6 +102,51 @@ export function applyUiScale(scale: number | undefined) {
   const valid = scale != null && Number.isFinite(scale) && scale > 0 && scale <= 3;
   if (valid) root.style.setProperty("--ui-scale", String(scale));
   else root.style.removeProperty("--ui-scale");
+  window.dispatchEvent(new Event(UI_SCALE_CHANGE_EVENT));
+}
+
+/**
+ * 读取当前界面缩放系数（JS 定位/测高计算用；未设置或非法时回退 1）。
+ *
+ * @example
+ * const scale = currentUiScale(); // 1.2
+ */
+export function currentUiScale(): number {
+  if (typeof document === "undefined") return 1;
+  const raw = getComputedStyle(document.documentElement).getPropertyValue("--ui-scale");
+  const scale = parseFloat(raw);
+  return Number.isFinite(scale) && scale > 0 ? scale : 1;
+}
+
+/**
+ * 把标准尺寸（px）按当前界面缩放系数换算为实际 CSS 像素（JS 定位/限高常量用）。
+ *
+ * @example
+ * const margin = scaledPx(8); // 标准档 8，更大档 9.6
+ */
+export function scaledPx(px: number): number {
+  return px * currentUiScale();
+}
+
+/**
+ * 把标准尺寸（px）转成随 --ui-scale 缩放的 CSS calc 表达式（内联样式用）。
+ *
+ * @example
+ * style={{ maxWidth: scaledCssPx(420) }} // calc(420px * var(--ui-scale))
+ */
+export function scaledCssPx(px: number): string {
+  return `calc(${px}px * var(--ui-scale))`;
+}
+
+/** 订阅界面缩放变量变化（applyUiScale 写入后派发） */
+function subscribeUiScale(onChange: () => void): () => void {
+  window.addEventListener(UI_SCALE_CHANGE_EVENT, onChange);
+  return () => window.removeEventListener(UI_SCALE_CHANGE_EVENT, onChange);
+}
+
+/** 订阅当前界面缩放系数（切换档位时触发使用 JS 测高/定位的组件重算） */
+export function useUiScale(): number {
+  return useSyncExternalStore(subscribeUiScale, currentUiScale, () => 1);
 }
 
 /** 明暗模式对应的图标名（UI 层映射 lucide 图标用） */

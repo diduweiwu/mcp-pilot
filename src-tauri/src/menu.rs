@@ -23,6 +23,17 @@ pub const MENU_CHECK_UPDATES: &str = "check-updates";
 /// MCP 连接全部保留，点 Dock 图标（macOS）即可唤回。
 pub const MENU_HIDE_WINDOW: &str = "hide-window";
 
+/// 「放大界面」菜单项 ID（⌘= / Ctrl+= 触发，`on_menu_event` 按此匹配）。
+///
+/// 界面大小快捷键走菜单全局加速器而非 WebView keydown：部分系统上
+/// Cmd/Ctrl+Shift+= 会被浏览器内核（WKWebView / WebView2）先行拦截，
+/// JS 层永远收不到 keydown；菜单加速器由 OS 直接派发，可靠命中。
+/// Shift 为可选修饰键（`ShiftCmdOrCtrl`），同时覆盖 无 Shift 按 = 与 Shift+= 两种按法。
+pub const MENU_UI_SCALE_UP: &str = "ui-scale-up";
+
+/// 「缩小界面」菜单项 ID（⌘- / Ctrl+- 触发，`on_menu_event` 按此匹配）。
+pub const MENU_UI_SCALE_DOWN: &str = "ui-scale-down";
+
 /// 构建并挂载应用菜单（setup 阶段调用一次）。
 ///
 /// # 异常
@@ -109,6 +120,11 @@ pub fn install(app: &AppHandle) -> tauri::Result<()> {
     let maximize = PredefinedMenuItem::maximize(app, None)?;
     let hide_window =
         MenuItem::with_id(app, MENU_HIDE_WINDOW, "隐藏窗口", true, Some("CmdOrCtrl+W"))?;
+    /* 界面大小快捷键（菜单加速器）：⌘/Ctrl + （Shift +）= 放大，⌘/Ctrl + - 缩小。
+       Shift 设为可选修饰键——「ShiftCmdOrCtrl+=」同时命中 无 Shift 按 = 与 Shift+= 两种按法，
+       命中后经 on_menu_event 转发 ui-scale-step 事件给前端步进档位。 */
+    let scale_up = MenuItem::with_id(app, MENU_UI_SCALE_UP, "放大界面", true, Some("ShiftCmdOrCtrl+="))?;
+    let scale_down = MenuItem::with_id(app, MENU_UI_SCALE_DOWN, "缩小界面", true, Some("CmdOrCtrl+-"))?;
     let sep7 = PredefinedMenuItem::separator(app)?;
     let window_menu = Submenu::with_items(
         app,
@@ -117,6 +133,8 @@ pub fn install(app: &AppHandle) -> tauri::Result<()> {
         &[
             &minimize,
             &maximize,
+            &scale_up,
+            &scale_down,
             #[cfg(target_os = "macos")]
             &sep7,
             &hide_window,

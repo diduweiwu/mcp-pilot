@@ -186,7 +186,7 @@ export function EnvironmentManageDrawer({ open, onClose }: Props) {
       >
         <div className="flex h-full min-h-0">
           {/* 左栏：环境列表（白底 + 竖向分割线与右栏分隔） */}
-          <div className="flex w-[210px] shrink-0 flex-col border-r border-line pr-2">
+          <div className="flex w-[calc(210px*var(--ui-scale))] shrink-0 flex-col border-r border-line pr-2">
             <div className="flex items-center justify-between px-2 pb-1">
               <span className="text-[calc(11px*var(--ui-scale))] font-medium text-inksoft/70">环境</span>
               <span className="text-[calc(11px*var(--ui-scale))] text-inksoft/50">{draft.length}</span>

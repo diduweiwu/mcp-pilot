@@ -273,7 +273,7 @@ function ConnectedConfigBar({ node }: { node: TreeNode }) {
   if (!cfg) {
     return (
       <div className="mb-1">
-        <div className="h-[30px] animate-pulse rounded-md border border-line bg-panel2" />
+        <div className="h-[calc(30px*var(--ui-scale))] animate-pulse rounded-md border border-line bg-panel2" />
       </div>
     );
   }
@@ -294,7 +294,7 @@ function ConnectedConfigBar({ node }: { node: TreeNode }) {
       </button>
       {/* 悬浮下拉：绝对定位 + 自身滚动，覆盖在工具列表上方而不改变其布局 */}
       {open && (
-        <div className="card anim-pop-in absolute left-0 right-0 top-full z-30 mt-1 max-h-[calc(100vh-160px)] overflow-y-auto shadow-xl">
+        <div className="card anim-pop-in absolute left-0 right-0 top-full z-30 mt-1 max-h-[calc(100vh-160px*var(--ui-scale))] overflow-y-auto shadow-xl">
           <ServerSummary
             node={node}
             status="connected"
@@ -598,10 +598,20 @@ function ServerSummary({
       )}
 
       <div className="mb-2.5 flex items-center gap-1 text-[calc(11px*var(--ui-scale))] text-inksoft">
-        <Clock size={11} /> 调用超时 {effectiveTimeoutMs} ms
-        {cfg.timeout_ms < effectiveTimeoutMs && (
-          <span className="text-inksoft/60">· 全局下限生效</span>
-        )}
+        {/* 全局下限生效时，说明收进时钟图标的悬浮提示，不占行内空间 */}
+        <Tooltip
+          content={`全局调用超时下限生效（全局设置 ${callTimeoutSecs} 秒），实际按 ${effectiveTimeoutMs} ms 调用`}
+          disabled={cfg.timeout_ms >= effectiveTimeoutMs}
+        >
+          <span
+            className={`inline-flex items-center ${
+              cfg.timeout_ms < effectiveTimeoutMs ? "cursor-help" : ""
+            }`}
+          >
+            <Clock size={11} />
+          </span>
+        </Tooltip>{" "}
+        调用超时 {effectiveTimeoutMs} ms
       </div>
       {cfg.note?.trim() && (
         <div className="mb-2.5 rounded-md bg-panel2 p-2 text-[calc(12px*var(--ui-scale))] leading-relaxed text-inksoft selectable">
@@ -636,29 +646,35 @@ function ServerSummary({
         </div>
       ) : (
         <>
-          {connecting ? (
-            /* 连接中：大按钮切换为「中断连接」，不必干等超时（与状态条小按钮同能力） */
-            <button className="btn-ghost h-9 w-full" onClick={() => void cancelConnect(node.id)}>
-              <Square size={12} className="fill-current text-err" />
-              中断连接
-            </button>
-          ) : (
+          {/* 连接 / 编辑配置同行且平分宽度 */}
+          <div className="grid grid-cols-2 gap-1">
+            {connecting ? (
+              /* 连接中：主按钮切换为「中断连接」，不必干等超时（与状态条小按钮同能力） */
+              <button
+                className="btn-ghost h-8 !px-1 gap-1 whitespace-nowrap text-[calc(12px*var(--ui-scale))]"
+                onClick={() => void cancelConnect(node.id)}
+              >
+                <Square size={12} className="fill-current text-err" />
+                中断连接
+              </button>
+            ) : (
+              <button
+                className="btn-primary h-8 !px-1 gap-1 whitespace-nowrap text-[calc(12px*var(--ui-scale))]"
+                disabled={!cfg.enabled}
+                onClick={() => void connect(node.id)}
+              >
+                <PlugZap size={14} />
+                {status === "error" ? "重试连接" : "连接"}
+              </button>
+            )}
             <button
-              className="btn-primary h-9 w-full"
-              disabled={!cfg.enabled}
-              onClick={() => void connect(node.id)}
+              className="btn-ghost h-8 !px-1 whitespace-nowrap text-[calc(12px*var(--ui-scale))]"
+              disabled={connecting}
+              onClick={onEdit}
             >
-              <PlugZap size={14} />
-              {status === "error" ? "重试连接" : "连接"}
+              <Pencil size={13} /> 编辑配置
             </button>
-          )}
-          <button
-            className="btn-ghost mt-1.5 h-8 w-full"
-            disabled={connecting}
-            onClick={onEdit}
-          >
-            <Pencil size={13} /> 编辑配置
-          </button>
+          </div>
           <p className="mt-2 text-center text-[calc(11px*var(--ui-scale))] text-inksoft/60">
             提示：双击左侧节点可直接连接
           </p>

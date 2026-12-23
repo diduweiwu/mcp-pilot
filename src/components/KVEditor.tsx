@@ -384,7 +384,7 @@ export function KVEditor({
                 )}
                 {/* {{变量}} 补全下拉：mousedown 阻止默认以保持输入框焦点 */}
                 {suggestVisible && (
-                  <span className="absolute left-0 top-full z-20 mt-1 max-h-[150px] w-full overflow-y-auto rounded-md border border-line bg-panel py-1 shadow-lg">
+                  <span className="absolute left-0 top-full z-20 mt-1 max-h-[calc(150px*var(--ui-scale))] w-full overflow-y-auto rounded-md border border-line bg-panel py-1 shadow-lg">
                     {suggestCandidates.map((name, ci) => (
                       <button
                         key={name}

@@ -45,6 +45,13 @@ pub fn run() {
                 if let Some(win) = app.get_webview_window("main") {
                     let _ = win.hide();
                 }
+            } else if event.id() == menu::MENU_UI_SCALE_UP
+                || event.id() == menu::MENU_UI_SCALE_DOWN
+            {
+                // 界面大小快捷键（⌘/Ctrl + = 或 Shift+= / -）：OS 级加速器命中后
+                // 转发给前端，由 JS 步进档位并在触达边界时弹提示
+                let step: &str = if event.id() == menu::MENU_UI_SCALE_UP { "up" } else { "down" };
+                let _ = app.emit_to("main", "ui-scale-step", step);
             }
         })
         // macOS 红绿灯定位：decorum 插件（社区方案，Hoppscotch 生产同款机制）。

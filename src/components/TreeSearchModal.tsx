@@ -30,6 +30,7 @@ import {
 } from "../lib/node-icons";
 import type { TreeNode } from "../types";
 import { isImeComposing, StatusDot } from "./ui";
+import { scaledCssPx } from "../theme";
 
 /** 结果行固定高度（px）：键盘导航按行步进滚动用 */
 const HIT_ROW_HEIGHT = 44;
@@ -107,16 +108,16 @@ function HitRow({ hit, active, onHover, onPick }: HitRowProps) {
       className={`flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 transition-colors ${
         active ? "bg-primarysoft" : "hover:bg-hover"
       }`}
-      style={{ height: HIT_ROW_HEIGHT }}
+      style={{ height: scaledCssPx(HIT_ROW_HEIGHT) }}
       onMouseEnter={onHover}
       onClick={onPick}
     >
       <HitIcon node={hit.node} />
       <div className="min-w-0 flex-1">
-        <div className="truncate text-[calc(13px*var(--ui-scale))] font-medium leading-[18px] text-ink">
+        <div className="truncate text-[calc(13px*var(--ui-scale))] font-medium leading-[calc(18px*var(--ui-scale))] text-ink">
           <HighlightedText text={hit.node.name} ranges={hit.nameRanges} />
         </div>
-        <div className="truncate text-[calc(11px*var(--ui-scale))] leading-[16px] text-inksoft">
+        <div className="truncate text-[calc(11px*var(--ui-scale))] leading-[calc(16px*var(--ui-scale))] text-inksoft">
           {hit.path ? (
             <span className="font-mono text-[calc(10.5px*var(--ui-scale))]">
               <HighlightedText text={hit.path} ranges={hit.pathRanges} />
@@ -201,7 +202,7 @@ export function TreeSearchModal({ onClose, onPick }: TreeSearchModalProps) {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="card anim-pop-in absolute left-1/2 top-[10vh] w-[540px] max-w-[92vw] -translate-x-1/2 overflow-hidden shadow-2xl">
+      <div className="card anim-pop-in absolute left-1/2 top-[10vh] w-[calc(540px*var(--ui-scale))] max-w-[92vw] -translate-x-1/2 overflow-hidden shadow-2xl">
         {/* 搜索输入：打开即聚焦，直接输入即可过滤 */}
         <div className="relative border-b border-line">
           <Search size={15} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-inksoft" />

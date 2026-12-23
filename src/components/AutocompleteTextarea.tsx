@@ -25,6 +25,7 @@ import {
   type AutocompleteMatch,
 } from "../lib/autocomplete";
 import { GrowTextarea, HighlightedText, isImeComposing, type GrowTextareaProps } from "./ui";
+import { currentUiScale, useUiScale } from "../theme";
 
 /** 下拉面板最大列表高度（px） */
 const DROPDOWN_MAX_HEIGHT = 220;
@@ -77,17 +78,27 @@ function computeDropdownPos(
   viewportH: number,
   minWidth: number,
 ): DropdownPos {
-  const width = Math.min(Math.max(anchor.width, minWidth), Math.max(120, viewportW - VIEWPORT_MARGIN * 2));
-  const left = Math.max(VIEWPORT_MARGIN, Math.min(anchor.left, viewportW - width - VIEWPORT_MARGIN));
-  const spaceBelow = viewportH - anchor.bottom - DROPDOWN_GAP - VIEWPORT_MARGIN;
-  const spaceAbove = anchor.top - DROPDOWN_GAP - VIEWPORT_MARGIN;
-  const openUp = spaceBelow < 160 && spaceAbove > spaceBelow;
+  const scale = currentUiScale();
+  const margin = VIEWPORT_MARGIN * scale;
+  const gap = DROPDOWN_GAP * scale;
+  const footerH = FOOTER_HEIGHT * scale;
+  const width = Math.min(
+    Math.max(anchor.width, minWidth * scale),
+    Math.max(120 * scale, viewportW - margin * 2),
+  );
+  const left = Math.max(margin, Math.min(anchor.left, viewportW - width - margin));
+  const spaceBelow = viewportH - anchor.bottom - gap - margin;
+  const spaceAbove = anchor.top - gap - margin;
+  const openUp = spaceBelow < 160 * scale && spaceAbove > spaceBelow;
   const avail = openUp ? spaceAbove : spaceBelow;
-  const listMaxHeight = Math.max(84, Math.min(DROPDOWN_MAX_HEIGHT, avail - FOOTER_HEIGHT));
+  const listMaxHeight = Math.max(
+    84 * scale,
+    Math.min(DROPDOWN_MAX_HEIGHT * scale, avail - footerH),
+  );
 
   return openUp
-    ? { left, width, bottom: viewportH - anchor.top + DROPDOWN_GAP, openUp, listMaxHeight }
-    : { left, width, top: anchor.bottom + DROPDOWN_GAP, openUp, listMaxHeight };
+    ? { left, width, bottom: viewportH - anchor.top + gap, openUp, listMaxHeight }
+    : { left, width, top: anchor.bottom + gap, openUp, listMaxHeight };
 }
 
 /** 检查锚点元素是否已滚出视口或其最近纵向滚动容器的可视范围 */
@@ -118,6 +129,7 @@ function useDropdownPosition(
   onOutOfView: () => void,
 ): DropdownPos | null {
   const [pos, setPos] = useState<DropdownPos | null>(null);
+  const uiScale = useUiScale();
 
   const reposition = useCallback(() => {
     const el = anchorRef.current;
@@ -128,7 +140,7 @@ function useDropdownPosition(
       return;
     }
     setPos(computeDropdownPos(rect, window.innerWidth, window.innerHeight, minWidth));
-  }, [anchorRef, minWidth, onOutOfView]);
+  }, [anchorRef, minWidth, onOutOfView, uiScale]);
 
   useLayoutEffect(() => {
     if (visible) reposition();

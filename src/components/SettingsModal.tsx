@@ -64,7 +64,7 @@ export function SettingsModal({ open, onClose }: Props) {
     <Modal open={open} title="设置" onClose={onClose} width={680} height={520}>
       <div className="flex h-full gap-3.5">
         {/* 左侧竖排 tab 导航（选中态沿用原分段控件的样式语言） */}
-        <nav className="flex w-[116px] shrink-0 flex-col gap-0.5 rounded-lg bg-panel2 p-1.5">
+        <nav className="flex w-[calc(116px*var(--ui-scale))] shrink-0 flex-col gap-0.5 rounded-lg bg-panel2 p-1.5">
           {TABS.map((t) => (
             <button
               key={t.key}
@@ -166,14 +166,14 @@ function AppearanceSection() {
           </button>
         ))}
       </div>
-      {/* 预览行：字号与 emoji 直接读当前档位（根元素 --ui-scale），切换即时可见 */}
+      {/* 预览行：字号、emoji 与控件尺寸直接读当前档位（根元素 --ui-scale），切换即时可见 */}
       <div className="mb-1 flex items-center gap-2 rounded-md border border-line bg-panel2 px-3 py-2 text-ink">
         <span className="text-inksoft/70">预览</span>
         <span>界面文字 Aa 123</span>
         <span>😀</span>
       </div>
       <p className="text-[calc(11.5px*var(--ui-scale))] leading-relaxed text-inksoft/70">
-        整体放大页面字号与 emoji，标准档为当前尺寸；图标与各栏宽度保持原样。
+        整体放大界面字号、组件高度、图标与 emoji，标准档为当前尺寸；各栏宽度保持用户拖拽的布局。
       </p>
 
       <label className="label mt-4">资源树</label>
@@ -211,14 +211,14 @@ function AppearanceSection() {
 function ToggleSwitch({ on }: { on: boolean }) {
   return (
     <span
-      className={`relative inline-flex h-[18px] w-8 shrink-0 items-center rounded-full transition-colors ${
+      className={`relative inline-flex h-[calc(18px*var(--ui-scale))] w-8 shrink-0 items-center rounded-full transition-colors ${
         on ? "bg-primary" : "bg-line"
       }`}
     >
       {/* 滑块：14px 圆点，开态左缘 32-14-2=16px、关态 2px，各留 2px 内边距 */}
       <span
-        className={`absolute h-[14px] w-[14px] rounded-full bg-panel shadow-sm transition-transform duration-150 ${
-          on ? "translate-x-[16px]" : "translate-x-[2px]"
+        className={`absolute h-[calc(14px*var(--ui-scale))] w-[calc(14px*var(--ui-scale))] rounded-full bg-panel shadow-sm transition-transform duration-150 ${
+          on ? "translate-x-[calc(16px*var(--ui-scale))]" : "translate-x-[calc(2px*var(--ui-scale))]"
         }`}
       />
     </span>
@@ -477,7 +477,7 @@ function UpdaterSection({
         {["available", "downloading", "installed"].includes(state) && update?.body?.trim() && (
           <div className="mt-2.5 rounded-md border border-line bg-panel2 px-3 py-2">
             <p className="mb-1 text-[calc(11px*var(--ui-scale))] text-inksoft">更新日志 · v{newVersion}</p>
-            <div className="max-h-[150px] overflow-y-auto whitespace-pre-wrap [overflow-wrap:anywhere] text-[calc(12px*var(--ui-scale))] leading-relaxed text-ink/90">
+            <div className="max-h-[calc(150px*var(--ui-scale))] overflow-y-auto whitespace-pre-wrap [overflow-wrap:anywhere] text-[calc(12px*var(--ui-scale))] leading-relaxed text-ink/90">
               {update.body.trim()}
             </div>
           </div>
@@ -517,7 +517,7 @@ function ChangelogModal({ onClose }: { onClose: () => void }) {
       }
     >
       {notes ? (
-        <div className="max-h-[300px] overflow-y-auto whitespace-pre-wrap [overflow-wrap:anywhere] text-[calc(12.5px*var(--ui-scale))] leading-relaxed text-ink">
+        <div className="max-h-[calc(300px*var(--ui-scale))] overflow-y-auto whitespace-pre-wrap [overflow-wrap:anywhere] text-[calc(12.5px*var(--ui-scale))] leading-relaxed text-ink">
           {notes.body}
         </div>
       ) : (

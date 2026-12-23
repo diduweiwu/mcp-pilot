@@ -37,7 +37,7 @@ function Leaf({
   title?: string;
 }) {
   return (
-    <div className="flex items-baseline gap-1.5 py-[1px] leading-snug">
+    <div className="flex items-baseline gap-1.5 py-[calc(1px*var(--ui-scale))] leading-snug">
       {name !== undefined && <span className="font-mono text-[calc(12px*var(--ui-scale))] text-primarystrong">{name}:</span>}
       <span className={`font-mono text-[calc(12px*var(--ui-scale))] break-all ${cls}`} title={title}>
         {text}
@@ -64,7 +64,7 @@ function StringLeaf({ name, value }: { name?: string; value: string }) {
 
   const displayed = expanded ? JSON.stringify(value) : `"${value.slice(0, STR_TRUNC)}…"`;
   return (
-    <div className="group flex items-start gap-1.5 py-[1px] leading-snug">
+    <div className="group flex items-start gap-1.5 py-[calc(1px*var(--ui-scale))] leading-snug">
       {name !== undefined && (
         <span className="shrink-0 font-mono text-[calc(12px*var(--ui-scale))] text-primarystrong">{name}:</span>
       )}
@@ -116,7 +116,7 @@ function Collapsible({
   return (
     <div className="leading-snug">
       <button
-        className="flex items-center gap-1 rounded py-[1px] text-left hover:bg-hover"
+        className="flex items-center gap-1 rounded py-[calc(1px*var(--ui-scale))] text-left hover:bg-hover"
         onClick={() => setOpen((v) => !v)}
       >
         {open ? (

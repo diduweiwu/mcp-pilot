@@ -284,7 +284,7 @@ export function PagedPickerDrawer<T>({
                     </th>
                   ))}
                   {renderActions && (
-                    <th className="w-[84px] border-b border-line px-2.5 pb-1.5 text-left text-[calc(11.5px*var(--ui-scale))] font-medium text-inksoft">
+                    <th className="w-[calc(84px*var(--ui-scale))] border-b border-line px-2.5 pb-1.5 text-left text-[calc(11.5px*var(--ui-scale))] font-medium text-inksoft">
                       操作
                     </th>
                   )}

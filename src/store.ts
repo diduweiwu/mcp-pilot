@@ -27,6 +27,7 @@ import {
   resolveAccentColor,
   applyUiScale,
   resolveUiScale,
+  UI_SCALE_OPTIONS,
   DEFAULT_ACCENT_KEY,
   DEFAULT_UI_SCALE_KEY,
   type ThemeMode,
@@ -157,7 +158,7 @@ interface AppState {
   themeMode: ThemeMode;
   /** 主题色 key（theme.ts 的 ACCENT_COLOR_OPTIONS；写入 --c-primary，按钮/选中/悬浮色随之派生） */
   accentColor: string;
-  /** 界面大小 key（theme.ts 的 UI_SCALE_OPTIONS；写入 --ui-scale，全站字号/emoji 整体缩放） */
+  /** 界面大小 key（theme.ts 的 UI_SCALE_OPTIONS；写入 --ui-scale，全站字号/图标/组件高度整体缩放） */
   uiScale: string;
   /** 资源树目录斑马纹开关（设置 → 外观；持久化到 settings 表 key=tree_zebra，默认关） */
   treeZebra: boolean;
@@ -260,9 +261,17 @@ interface AppState {
 
   /**
    * 切换界面大小（持久化到 settings 表 key=ui_scale）。
-   * 系数写入根元素 --ui-scale，改变全站字号 / emoji 尺寸；未知 key 回退标准档。
+   * 系数写入根元素 --ui-scale，改变全站字号 / 图标 / 组件高度尺寸；未知 key 回退标准档。
    */
   setUiScale: (key: string) => Promise<void>;
+
+  /**
+   * 按档位递增/递减界面大小（delta=+1 放大一档，-1 缩小一档；到边界时不变）。
+   * 返回当前档位 key（已 clamp 在 [0, UI_SCALE_OPTIONS.length-1] 内）与是否
+   * 触达边界（atMax/atMin：仅当尝试超出上/下限时为 true，调用方据此提示用户）。
+   * 持久化策略与 setUiScale 一致（写 settings 表 key=ui_scale）。
+   */
+  stepUiScale: (delta: 1 | -1) => { key: string; atMax: boolean; atMin: boolean };
 
   /**
    * 切换资源树目录斑马纹（持久化到 settings 表 key=tree_zebra，"1"/"0"）。
@@ -554,6 +563,24 @@ export const useAppStore = create<AppState>((set, get) => ({
     applyUiScale(resolveUiScale(valid ? key : DEFAULT_UI_SCALE_KEY));
     set({ uiScale: valid ? key : DEFAULT_UI_SCALE_KEY });
     await api.saveSetting("ui_scale", valid ? key : DEFAULT_UI_SCALE_KEY).catch(() => {});
+  },
+
+  stepUiScale(delta) {
+    const opts = UI_SCALE_OPTIONS;
+    let idx = opts.findIndex((o) => o.key === get().uiScale);
+    if (idx === -1) idx = opts.findIndex((o) => o.key === DEFAULT_UI_SCALE_KEY);
+    const raw = idx + delta;
+    const target = Math.max(0, Math.min(opts.length - 1, raw));
+    /* 触达边界：尝试超出上/下限（不是「停在边界」而是「被挡在边界」） */
+    const hitMax = delta > 0 && idx === opts.length - 1;
+    const hitMin = delta < 0 && idx === 0;
+    const key = opts[target].key;
+    if (target !== idx) {
+      applyUiScale(opts[target].scale);
+      set({ uiScale: key });
+      api.saveSetting("ui_scale", key).catch(() => {});
+    }
+    return { key, atMax: hitMax, atMin: hitMin };
   },
 
   async setTreeZebra(on) {

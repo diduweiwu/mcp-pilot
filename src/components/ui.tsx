@@ -18,6 +18,7 @@ import { createPortal } from "react-dom";
 import { ChevronDown, Search, X } from "lucide-react";
 import type { ConnStatus } from "../types";
 import type { TextRange } from "../lib/tree";
+import { currentUiScale, scaledCssPx, scaledPx, useUiScale } from "../theme";
 
 /**
  * 判断键盘事件是否处于输入法组合态（IME composing）。
@@ -147,7 +148,7 @@ export function Modal({
         className={`card flex max-h-[85vh] w-full flex-col overflow-hidden shadow-2xl ${
           closing ? "anim-zoom-out" : "anim-zoom-in"
         }`}
-        style={{ maxWidth: width, ...(height ? { height } : {}) }}
+        style={{ maxWidth: scaledCssPx(width), ...(height ? { height: scaledCssPx(height) } : {}) }}
       >
         <div className="flex items-center justify-between border-b border-line px-4 py-3">
           <div className="text-[calc(14px*var(--ui-scale))] font-semibold">{title}</div>
@@ -247,7 +248,7 @@ export function EmptyState({
   return (
     <div className="flex h-full flex-col items-center overflow-hidden p-6 text-center">
       {/* 上下弹性块按固定比例（3:4）撑开：icon 锚定在内容区约 43% 高度处。
-          文本绝对定位在锚块下方 48px（icon 底 36 + 间距 12），不占弹性流——
+          文本绝对定位在锚块下方 48px（icon 底 36 + 间距 12，均随界面缩放），不占弹性流——
           icon 与文字首行的位置均与文本行数无关，并排多个空态面板可水平对齐
           （旧版整组垂直居中，文本长的面板 icon 会被顶高）。
           ⚠ 调用方若面板底部还有常驻占位条（如结果栏的日志条），需自行用负
@@ -259,8 +260,8 @@ export function EmptyState({
             {icon}
           </div>
         )}
-        <div className="absolute inset-x-0 top-[48px] flex justify-center">
-          <div className="max-w-[260px] text-[calc(13px*var(--ui-scale))] leading-relaxed text-inksoft">{text}</div>
+        <div className="absolute inset-x-0 top-[calc(48px*var(--ui-scale))] flex justify-center">
+          <div className="max-w-[calc(260px*var(--ui-scale))] text-[calc(13px*var(--ui-scale))] leading-relaxed text-inksoft">{text}</div>
         </div>
       </div>
       {children}
@@ -343,7 +344,7 @@ export function computeContextMenuPos(
   menuHeight: number,
   viewportWidth: number,
   viewportHeight: number,
-  margin = 8,
+  margin = scaledPx(8),
 ): ContextMenuPos {
   let top: number;
   let openUp: boolean;
@@ -409,6 +410,7 @@ export function ContextMenu({ x, y, onClose, children, className = "" }: Context
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
   const [pos, setPos] = useState<ContextMenuPos | null>(null);
+  const uiScale = useUiScale();
 
   /** 按当前菜单实测尺寸与视口尺寸重新计算坐标 */
   const reposition = useCallback(() => {
@@ -427,7 +429,7 @@ export function ContextMenu({ x, y, onClose, children, className = "" }: Context
         ? prev
         : next,
     );
-  }, [x, y]);
+  }, [x, y, uiScale]);
 
   /* 绘制前同步测量并落位，避免先画在视口外再跳回的闪烁 */
   useLayoutEffect(() => {
@@ -462,7 +464,7 @@ export function ContextMenu({ x, y, onClose, children, className = "" }: Context
       <div
         ref={menuRef}
         role="menu"
-        className={`card fixed z-50 max-h-[calc(100vh-16px)] min-w-[150px] overflow-y-auto py-1 shadow-xl ${
+        className={`card fixed z-50 max-h-[calc(100vh-16px*var(--ui-scale))] min-w-[calc(150px*var(--ui-scale))] overflow-y-auto py-1 shadow-xl ${
           pos ? (pos.openUp ? "anim-pop-up" : "anim-pop-in") : ""
         } ${className}`}
         style={{
@@ -483,12 +485,12 @@ export function Dropdown({
   trigger,
   children,
   align = "left",
-  panelClassName = "min-w-[96px]",
+  panelClassName = "min-w-[calc(96px*var(--ui-scale))]",
 }: {
   trigger: (open: boolean, toggle: () => void) => ReactNode;
   children: (close: () => void) => ReactNode;
   align?: "left" | "right";
-  /** 面板附加类名（默认 min-w-[96px]：面板基本贴住菜单内容，只保留菜单项自身内边距；需要更宽的面板传 w-xxx 覆盖） */
+  /** 面板附加类名（默认 min-w-[calc(96px*var(--ui-scale))]：面板基本贴住菜单内容，只保留菜单项自身内边距；需要更宽的面板传 w-xxx 覆盖） */
   panelClassName?: string;
 }) {
   const [open, setOpen] = useState(false);
@@ -592,6 +594,7 @@ export function Tooltip({
   const wrapRef = useRef<HTMLSpanElement | null>(null);
   /** 气泡元素（测量实际宽高用） */
   const bubbleRef = useRef<HTMLSpanElement | null>(null);
+  const uiScale = useUiScale();
 
   /** 清理两个定时器 */
   const clearTimers = () => {
@@ -610,11 +613,13 @@ export function Tooltip({
     const el = wrapRef.current;
     if (!el) return null;
     const r = el.getBoundingClientRect();
-    const w = bubbleRef.current?.offsetWidth ?? 320;
-    const h = bubbleRef.current?.offsetHeight ?? 40;
+    const w = bubbleRef.current?.offsetWidth ?? scaledPx(320);
+    const h = bubbleRef.current?.offsetHeight ?? scaledPx(40);
+    const edge = scaledPx(8);
+    const gap = scaledPx(5);
     let left = align === "end" ? r.right - w : r.left;
-    left = Math.max(8, Math.min(left, window.innerWidth - w - 8));
-    const top = side === "bottom" ? r.bottom + 5 : r.top - h - 5;
+    left = Math.max(edge, Math.min(left, window.innerWidth - w - edge));
+    const top = side === "bottom" ? r.bottom + gap : r.top - h - gap;
     return { top, left };
   };
 
@@ -624,7 +629,7 @@ export function Tooltip({
     const p = placeBubble();
     if (p && (p.top !== pos?.top || p.left !== pos?.left)) setPos(p);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [show, side, align]);
+  }, [show, side, align, uiScale]);
 
   /* 气泡显示期间页面滚动/窗口缩放时跟随触发元素重新定位（fixed 定位不随文档滚动）；
      触发元素滚出视口则隐藏，避免气泡悬空指向不可见内容 */
@@ -647,7 +652,7 @@ export function Tooltip({
       window.removeEventListener("resize", reposition);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [show, side, align]);
+  }, [show, side, align, uiScale]);
 
   /** 悬浮进入：清除待执行的隐藏后延迟显示（先按估算坐标放置，挂载后精修） */
   const handleEnter = () => {
@@ -675,7 +680,7 @@ export function Tooltip({
             style={{ position: "fixed", top: pos.top, left: pos.left, zIndex: 45 }}
             className={`${
               side === "top" ? "anim-pop-up" : "anim-pop-in"
-            } pointer-events-none w-max max-w-[320px] whitespace-pre-wrap rounded-md border border-line bg-panel px-2.5 py-1.5 text-[calc(11.5px*var(--ui-scale))] leading-relaxed text-ink shadow-lg`}
+            } pointer-events-none w-max max-w-[calc(320px*var(--ui-scale))] whitespace-pre-wrap rounded-md border border-line bg-panel px-2.5 py-1.5 text-[calc(11.5px*var(--ui-scale))] leading-relaxed text-ink shadow-lg`}
           >
             {content}
           </span>,
@@ -797,8 +802,8 @@ export function Drawer({
           closing ? "anim-top-drawer-out" : "anim-top-drawer-in"
         }`}
         style={{
-          maxWidth: `min(${width}px, 94vw)`,
-          ...(height ? { height } : {}),
+          maxWidth: `min(${scaledCssPx(width)}, 94vw)`,
+          ...(height ? { height: scaledCssPx(height) } : {}),
         }}
       >
         <div className="flex h-11 shrink-0 items-center justify-between border-b border-line pl-4 pr-2.5">
@@ -900,10 +905,14 @@ export function computeSearchSelectPos(
   align: "left" | "right",
   minWidth = 220,
 ): SearchSelectPos {
-  const margin = 8;
-  const gap = 4;
-  const searchHeaderH = 40;
-  const panelWidth = Math.min(Math.max(rect.width, minWidth), Math.max(160, viewportWidth - margin * 2));
+  const scale = currentUiScale();
+  const margin = 8 * scale;
+  const gap = 4 * scale;
+  const searchHeaderH = 40 * scale;
+  const panelWidth = Math.min(
+    Math.max(rect.width, minWidth * scale),
+    Math.max(160 * scale, viewportWidth - margin * 2),
+  );
   const rawLeft = align === "right" ? rect.right - panelWidth : rect.left;
   const left = Math.max(margin, Math.min(rawLeft, viewportWidth - panelWidth - margin));
 
@@ -911,11 +920,11 @@ export function computeSearchSelectPos(
   const spaceAbove = rect.top - gap - margin;
   const preferUp = side === "top";
   const openUp = preferUp
-    ? spaceAbove >= 140 || spaceAbove >= spaceBelow
-    : spaceBelow < 140 && spaceAbove > spaceBelow;
+    ? spaceAbove >= 140 * scale || spaceAbove >= spaceBelow
+    : spaceBelow < 140 * scale && spaceAbove > spaceBelow;
 
   const avail = openUp ? spaceAbove : spaceBelow;
-  const listMaxHeight = Math.max(88, Math.min(220, avail - searchHeaderH));
+  const listMaxHeight = Math.max(88 * scale, Math.min(220 * scale, avail - searchHeaderH));
 
   return openUp
     ? { left, width: panelWidth, bottom: viewportHeight - rect.top + gap, openUp: true, listMaxHeight }
@@ -1015,7 +1024,7 @@ function SearchSelectPanel({
  * <SearchSelect
  *   placeholder="选择 Case…"
  *   side="top"
- *   className="min-w-0 flex-1 max-w-[200px]"
+ *   className="min-w-0 flex-1 max-w-[calc(200px*var(--ui-scale))]"
  *   buttonClassName="h-8"
  *   options={[{ value: "a", label: "case-a" }]}
  *   onSelect={(v) => applyCase(v)}
@@ -1039,6 +1048,7 @@ export function SearchSelect({
   const [pos, setPos] = useState<SearchSelectPos | null>(null);
   const triggerWrapRef = useRef<HTMLDivElement | null>(null);
   const panelRef = useRef<HTMLDivElement | null>(null);
+  const uiScale = useUiScale();
 
   /** 关闭面板并清空过滤词（下次打开是完整列表） */
   const close = useCallback(() => {
@@ -1060,7 +1070,7 @@ export function SearchSelect({
         Math.max(width ?? 220, 220),
       ),
     );
-  }, [side, align, width]);
+  }, [side, align, width, uiScale]);
 
   /* 展开前同步定位，避免首帧闪烁 */
   useLayoutEffect(() => {
@@ -1107,7 +1117,7 @@ export function SearchSelect({
       <button
         type="button"
         className={`field flex h-7 w-full items-center justify-between gap-1.5 !py-0 text-left text-[calc(12px*var(--ui-scale))] disabled:cursor-default disabled:opacity-60 ${buttonClassName}`}
-        style={resolvedWidth !== undefined ? { width: resolvedWidth } : undefined}
+        style={resolvedWidth !== undefined ? { width: scaledCssPx(resolvedWidth) } : undefined}
         disabled={options.length === 0}
         onClick={() => (open ? close() : setOpen(true))}
       >
@@ -1252,6 +1262,7 @@ export function GrowTextarea({
   );
   const autoHeightRef = useRef<number | null>(null);
   const userHeightRef = useRef<number | null>(null);
+  const uiScale = useUiScale();
   const effectiveMinRows = minRows ?? (singleLine ? 1 : GROW_TEXTAREA_DEFAULT_MIN_ROWS);
 
   // 单行模式：仅初始化单行高度与最小高度限制，不随输入覆盖用户手动拖出的高度
@@ -1264,7 +1275,7 @@ export function GrowTextarea({
       el.style.minHeight = `${minH}px`;
       if (!el.style.height) el.style.height = `${minH}px`;
     }
-  }, [singleLine, effectiveMinRows]);
+  }, [singleLine, effectiveMinRows, uiScale]);
 
   // 自动增高模式：测量内容高度并兼顾用户手动拖出的高度（拖高后继续输入不再弹回）
   useLayoutEffect(() => {
@@ -1278,11 +1289,12 @@ export function GrowTextarea({
     const border = el.offsetHeight - el.clientHeight;
     const minH = measureTextareaMinHeight(el, effectiveMinRows);
     if (minH > 0) el.style.minHeight = `${minH}px`;
-    const autoH = Math.max(Math.min(el.scrollHeight + border, GROW_TEXTAREA_MAX), minH);
+    const maxHeight = scaledPx(GROW_TEXTAREA_MAX);
+    const autoH = Math.max(Math.min(el.scrollHeight + border, maxHeight), minH);
     const finalH = Math.max(autoH, userHeightRef.current ?? 0);
     el.style.height = `${finalH}px`;
     autoHeightRef.current = finalH;
-  }, [singleLine, props.value, effectiveMinRows]);
+  }, [singleLine, props.value, effectiveMinRows, uiScale]);
 
   /** 单行模式下拦截非 IME 的回车换行，并照常透传给外部按键处理（如表单提交 / 补全确认） */
   const handleKeyDown: KeyboardEventHandler<HTMLTextAreaElement> = (e) => {

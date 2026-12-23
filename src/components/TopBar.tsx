@@ -151,7 +151,7 @@ export function TopBar() {
         {/* 项目组：切换下拉 + 全量浏览入口连成一个按钮组（中缝共享边线，圆角只在两端） */}
         <div className="flex items-center">
         <Dropdown
-          panelClassName="w-[220px]"
+          panelClassName="w-[calc(220px*var(--ui-scale))]"
           trigger={(open, toggle) => (
             <button
               className="btn-ghost h-8 gap-2 !px-2.5 rounded-r-none"
@@ -165,7 +165,7 @@ export function TopBar() {
                 className="h-2 w-2 rounded-full"
                 style={{ background: active ? "var(--c-ok)" : "var(--c-ink-soft)" }}
               />
-              <span className="max-w-[160px] truncate">
+              <span className="max-w-[calc(160px*var(--ui-scale))] truncate">
                 {active ? active.name : "未选择项目"}
               </span>
               <ChevronDown
@@ -199,7 +199,7 @@ export function TopBar() {
                   )}
                 </div>
               </div>
-              <div className="max-h-[320px] overflow-y-auto pb-1">
+              <div className="max-h-[calc(320px*var(--ui-scale))] overflow-y-auto pb-1">
                 {filteredProjects.slice(0, DROPDOWN_MAX).map((p) => (
                   <MenuItem
                     key={p.id}
@@ -208,7 +208,7 @@ export function TopBar() {
                       p.id === activeProjectId ? (
                         <Check size={14} className="text-primarystrong" />
                       ) : (
-                        <span className="w-[14px]" />
+                        <span className="w-[calc(14px*var(--ui-scale))]" />
                       )
                     }
                     onClick={() => {
@@ -251,7 +251,7 @@ export function TopBar() {
         <div className="flex items-center">
         {/* 全局环境切换：一处切换影响项目内全部 Server 的 {{}} 引用解析（Apifox 式） */}
         <Dropdown
-          panelClassName="w-[220px]"
+          panelClassName="w-[calc(220px*var(--ui-scale))]"
           trigger={(open, toggle) => (
             <button
               className="btn-ghost h-8 gap-1.5 !px-2.5 rounded-r-none"
@@ -262,7 +262,7 @@ export function TopBar() {
               title="切换全局环境（Server 配置里的 {{变量名}} 按此环境解析）"
             >
               <SlidersHorizontal size={14} />
-              <span className="max-w-[120px] truncate">
+              <span className="max-w-[calc(120px*var(--ui-scale))] truncate">
                 {envName ? `环境：${envName}` : "环境：未选择"}
               </span>
               <ChevronDown
@@ -297,7 +297,7 @@ export function TopBar() {
                   )}
                 </div>
               </div>
-              <div className="max-h-[320px] overflow-y-auto pb-1">
+              <div className="max-h-[calc(320px*var(--ui-scale))] overflow-y-auto pb-1">
                 {filteredEnvOptions.slice(0, DROPDOWN_MAX).map((o) => (
                   <MenuItem
                     key={o.name}
@@ -306,7 +306,7 @@ export function TopBar() {
                       envName === o.name ? (
                         <Check size={14} className="text-primarystrong" />
                       ) : (
-                        <span className="w-[14px]" />
+                        <span className="w-[calc(14px*var(--ui-scale))]" />
                       )
                     }
                     onClick={() => {

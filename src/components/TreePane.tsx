@@ -56,6 +56,7 @@ import type { BranchInfo, ConnStatus, SyncChangeAction, SyncChangeEntry, TreeNod
 import { ConfirmDialog, ContextMenu, Dropdown, EmptyState, GrowTextarea, isImeComposing, MenuItem, Modal, StatusDot, Tooltip } from "./ui";
 import { ServerFormModal } from "./ServerFormModal";
 import { TreeSearchModal } from "./TreeSearchModal";
+import { scaledCssPx } from "../theme";
 
 /**
  * 当前拖拽中的源节点信息（HTML5 DnD 出于安全限制在 dragover 阶段读不到
@@ -414,7 +415,7 @@ export function TreePane() {
                 align="right"
                 /* 菜单项不换行：面板绝对定位的包含块是栏头小按钮，默认收缩宽度会把
                    「创建时间 升序」这类文案挤成两行；nowrap 让面板宽度随内容展开 */
-                panelClassName="min-w-[96px] whitespace-nowrap"
+                panelClassName="min-w-[calc(96px*var(--ui-scale))] whitespace-nowrap"
                 trigger={(_open, toggle) => (
                   <button
                     className={`rounded p-1 transition-colors hover:bg-hover ${
@@ -442,7 +443,7 @@ export function TreePane() {
                               treeSort === opt ? (
                                 <Check size={13} className="text-primarystrong" />
                               ) : (
-                                <span className="w-[13px]" />
+                                <span className="w-[calc(13px*var(--ui-scale))]" />
                               )
                             }
                             onClick={() => {
@@ -895,7 +896,7 @@ function IconPickerModal({
       {filtered.length === 0 ? (
         <div className="py-4 text-center text-[calc(12px*var(--ui-scale))] text-inksoft">没有匹配的图标</div>
       ) : (
-        <div className="grid max-h-[240px] grid-cols-8 gap-1 overflow-y-auto pr-0.5">
+        <div className="grid max-h-[calc(240px*var(--ui-scale))] grid-cols-8 gap-1 overflow-y-auto pr-0.5">
           {filtered.map((d) => {
             const active = current === d.key;
             return (
@@ -1179,7 +1180,7 @@ function SyncBar() {
                 onClick={toggle}
                 title={`当前分支：${info.current}（点击切换）`}
               >
-                <span className="max-w-[90px] truncate">{info.current}</span>
+                <span className="max-w-[calc(90px*var(--ui-scale))] truncate">{info.current}</span>
                 <ChevronDown size={11} className={`shrink-0 transition-transform ${open ? "rotate-180" : ""}`} />
               </button>
             )}
@@ -1193,7 +1194,7 @@ function SyncBar() {
                   <MenuItem
                     key={b}
                     label={b}
-                    icon={b === info.current ? <Check size={13} className="text-primarystrong" /> : <span className="w-[13px]" />}
+                    icon={b === info.current ? <Check size={13} className="text-primarystrong" /> : <span className="w-[calc(13px*var(--ui-scale))]" />}
                     onClick={() => {
                       void switchBranch(b);
                       close();
@@ -1534,7 +1535,7 @@ function TreeItem({ entry, depth, onCtx, highlightId, onUserClick, dirtyIds, zeb
                   zebraOn && zebraIds.has(node.id) ? "bg-zebra" : ""
                 }`
         }`}
-        style={{ paddingLeft: 6 + depth * 14 }}
+        style={{ paddingLeft: scaledCssPx(6 + depth * 14) }}
         role="button"
         tabIndex={0}
         aria-expanded={isFolder ? expanded : undefined}
@@ -1596,7 +1597,7 @@ function TreeItem({ entry, depth, onCtx, highlightId, onUserClick, dirtyIds, zeb
           </>
         ) : (
           <>
-            <span className="w-[14px] shrink-0" />
+            <span className="w-[calc(14px*var(--ui-scale))] shrink-0" />
             {/* 自定义图标用自己的语义色；默认图标按传输协议着色：stdio=终端绿，Streamable HTTP=地球紫 */}
             {customIcon ? (
               <customIcon.Icon
@@ -1659,7 +1660,7 @@ function TreeItem({ entry, depth, onCtx, highlightId, onUserClick, dirtyIds, zeb
             {children.length === 0 ? (
               <div
                 className="py-1 text-[calc(12px*var(--ui-scale))] text-inksoft/70"
-                style={{ paddingLeft: 30 + depth * 14 }}
+                style={{ paddingLeft: scaledCssPx(30 + depth * 14) }}
               >
                 （空目录）
               </div>
