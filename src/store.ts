@@ -30,7 +30,17 @@ import {
   UI_SCALE_OPTIONS,
   DEFAULT_ACCENT_KEY,
   DEFAULT_UI_SCALE_KEY,
+  resolveTabPosition,
+  DEFAULT_TAB_POSITION,
+  resolveTabOverflow,
+  DEFAULT_TAB_OVERFLOW,
+  resolveTabWidthMode,
+  DEFAULT_TAB_WIDTH_MODE,
+  clampTabWidthPx,
   type ThemeMode,
+  type TabPosition,
+  type TabOverflow,
+  type TabWidthMode,
 } from "./theme";
 import { randomNodeIcon } from "./lib/node-icons";
 import { TREE_SORTS, type TreeSort } from "./lib/tree";
@@ -109,6 +119,52 @@ function clampCallTimeoutSecs(raw: string | undefined): number {
   return Math.min(MAX_CALL_TIMEOUT_SECS, Math.max(1, Math.floor(n)));
 }
 
+/** Server 标签页状态在 localStorage 中的键名：按项目隔离（mcpilot.tabs.<projectId>） */
+function tabsKey(pid: number): string {
+  return `mcpilot.tabs.${pid}`;
+}
+
+/** 读取某项目已保存的 Server 标签页（打开列表 + 激活项） */
+function loadProjectTabs(pid: number): { ids: number[]; active: number | null } {
+  try {
+    const raw = localStorage.getItem(tabsKey(pid));
+    if (!raw) return { ids: [], active: null };
+    const obj = JSON.parse(raw) as { ids?: unknown; active?: unknown };
+    const ids = Array.isArray(obj.ids)
+      ? obj.ids.filter((n): n is number => typeof n === "number")
+      : [];
+    const active = typeof obj.active === "number" ? obj.active : null;
+    return { ids, active };
+  } catch {
+    return { ids: [], active: null };
+  }
+}
+
+/** 把当前项目的 Server 标签页写入 localStorage（按项目隔离） */
+function persistProjectTabs(pid: number | null, ids: number[], active: number | null) {
+  if (pid == null) return;
+  try {
+    localStorage.setItem(tabsKey(pid), JSON.stringify({ ids, active }));
+  } catch {
+    /* localStorage 不可用时忽略：仅影响下次启动的记忆 */
+  }
+}
+
+/** 节点列表刷新后清理已失效的 Server 标签页（节点被删除 / 同步导入替换等） */
+function filterOpenTabs(pid: number | null, nodes: TreeNode[]) {
+  const valid = new Set(nodes.filter((n) => n.node_type === "server").map((n) => n.id));
+  const s = useAppStore.getState();
+  const openTabs = s.openTabs.filter((id) => valid.has(id));
+  if (openTabs.length !== s.openTabs.length) {
+    useAppStore.setState({ openTabs });
+    persistProjectTabs(
+      pid,
+      openTabs,
+      s.selectedNodeId != null && valid.has(s.selectedNodeId) ? s.selectedNodeId : null,
+    );
+  }
+}
+
 /** 资源树展开状态在 localStorage 中的键名：按项目隔离（mcpilot.expanded.<projectId>） */
 function expandedKey(pid: number): string {
   return `mcpilot.expanded.${pid}`;
@@ -164,6 +220,17 @@ interface AppState {
   treeZebra: boolean;
   /** 资源树排序方式（栏头排序按钮；持久化到 settings 表 key=tree_sort，默认手动拖拽顺序） */
   treeSort: TreeSort;
+  /** Server 标签栏位置（设置 → 外观；持久化到 settings 表 key=tab_position，默认顶部） */
+  tabPosition: TabPosition;
+  /** 标签栏横向溢出处理方式（设置 → 外观；持久化到 settings 表 key=tab_overflow，默认横向滚动） */
+  tabOverflow: TabOverflow;
+  /** 标签宽度模式（设置 → 外观；持久化到 settings 表 key=tab_width_mode，默认固定宽度） */
+  tabWidthMode: TabWidthMode;
+  /** 固定宽度值（px，标准缩放档；持久化到 settings 表 key=tab_width_px，范围 100~320，默认 150） */
+  tabWidthPx: number;
+
+  /* 已打开的 MCP Server 标签页（按打开顺序；按项目分别记忆到 localStorage） */
+  openTabs: number[];
 
   /* 全局调用超时（秒）：工具调用的超时下限，实际生效取与 Server 配置较大的值 */
   callTimeoutSecs: number;
@@ -284,6 +351,21 @@ interface AppState {
    * 落库失败静默（与 setTreeZebra 同策略）：本次会话内已生效，重启后回退默认。
    */
   setTreeSort: (sort: TreeSort) => Promise<void>;
+
+  /** 切换 Server 标签栏位置（顶部 / 底部 / 左侧 / 右侧，持久化到 settings 表 key=tab_position） */
+  setTabPosition: (pos: TabPosition) => Promise<void>;
+
+  /** 切换标签栏溢出方式（横向滚动 / 自动换行，持久化到 settings 表 key=tab_overflow） */
+  setTabOverflow: (mode: TabOverflow) => Promise<void>;
+
+  /** 切换标签宽度模式（自适应 / 固定宽度，持久化到 settings 表 key=tab_width_mode） */
+  setTabWidthMode: (mode: TabWidthMode) => Promise<void>;
+
+  /** 设置标签固定宽度（px，收敛到 100~320，持久化到 settings 表 key=tab_width_px） */
+  setTabWidthPx: (px: number) => Promise<void>;
+
+  /** 关闭指定 Server 标签页（中键或标签上的关闭图标触发）；关闭当前激活标签时自动切到相邻标签 */
+  closeTab: (id: number) => void;
 
   /**
    * 修改全局调用超时（秒，持久化）。
@@ -461,6 +543,11 @@ export const useAppStore = create<AppState>((set, get) => ({
   uiScale: DEFAULT_UI_SCALE_KEY,
   treeZebra: false,
   treeSort: "default",
+  tabPosition: DEFAULT_TAB_POSITION,
+  tabOverflow: DEFAULT_TAB_OVERFLOW,
+  tabWidthMode: DEFAULT_TAB_WIDTH_MODE,
+  tabWidthPx: clampTabWidthPx(undefined),
+  openTabs: [],
   callTimeoutSecs: DEFAULT_CALL_TIMEOUT_SECS,
   syncChanges: {},
   settingsOpen: false,
@@ -518,7 +605,11 @@ export const useAppStore = create<AppState>((set, get) => ({
       const treeSort = TREE_SORTS.includes(map["tree_sort"] as TreeSort)
         ? (map["tree_sort"] as TreeSort)
         : "default";
-      set({ themeMode: mode, accentColor, uiScale, treeZebra, treeSort, settings: map, toolParams, cases, callTimeoutSecs });
+      const tabPosition = resolveTabPosition(map["tab_position"]) ?? DEFAULT_TAB_POSITION;
+      const tabOverflow = resolveTabOverflow(map["tab_overflow"]) ?? DEFAULT_TAB_OVERFLOW;
+      const tabWidthMode = resolveTabWidthMode(map["tab_width_mode"]) ?? DEFAULT_TAB_WIDTH_MODE;
+      const tabWidthPx = clampTabWidthPx(map["tab_width_px"]);
+      set({ themeMode: mode, accentColor, uiScale, treeZebra, treeSort, tabPosition, tabOverflow, tabWidthMode, tabWidthPx, settings: map, toolParams, cases, callTimeoutSecs });
     } catch {
       /* 后端未就绪时用默认值 */
     }
@@ -593,6 +684,49 @@ export const useAppStore = create<AppState>((set, get) => ({
     await api.saveSetting("tree_sort", sort).catch(() => {});
   },
 
+  async setTabPosition(pos) {
+    const valid = resolveTabPosition(pos) ?? DEFAULT_TAB_POSITION;
+    set({ tabPosition: valid });
+    await api.saveSetting("tab_position", valid).catch(() => {});
+  },
+
+  async setTabOverflow(mode) {
+    const valid = resolveTabOverflow(mode) ?? DEFAULT_TAB_OVERFLOW;
+    set({ tabOverflow: valid });
+    await api.saveSetting("tab_overflow", valid).catch(() => {});
+  },
+
+  async setTabWidthMode(mode) {
+    const valid = resolveTabWidthMode(mode) ?? DEFAULT_TAB_WIDTH_MODE;
+    set({ tabWidthMode: valid });
+    await api.saveSetting("tab_width_mode", valid).catch(() => {});
+  },
+
+  async setTabWidthPx(px) {
+    const v = clampTabWidthPx(px);
+    set({ tabWidthPx: v });
+    await api.saveSetting("tab_width_px", String(v)).catch(() => {});
+  },
+
+  closeTab(id) {
+    const s = get();
+    const idx = s.openTabs.indexOf(id);
+    if (idx === -1) return;
+    const openTabs = s.openTabs.filter((x) => x !== id);
+    set({ openTabs });
+    if (s.selectedNodeId === id) {
+      const next = openTabs[idx] ?? openTabs[idx - 1] ?? null;
+      if (next != null) {
+        void get().selectNode(next);
+      } else {
+        set({ selectedNodeId: null, selectedToolName: null });
+        persistProjectTabs(s.activeProjectId, openTabs, null);
+      }
+    } else {
+      persistProjectTabs(s.activeProjectId, openTabs, s.selectedNodeId);
+    }
+  },
+
   async setCallTimeoutSecs(secs) {
     const v = clampCallTimeoutSecs(Number.isFinite(secs) ? String(Math.floor(secs)) : undefined);
     set({ callTimeoutSecs: v });
@@ -628,8 +762,18 @@ export const useAppStore = create<AppState>((set, get) => ({
       selectedNodeId: null,
       selectedToolName: null,
       expandedIds: {},
+      openTabs: [],
     });
     await get().reloadNodes();
+    // 恢复该项目已打开的 Server 标签页（仅保留仍存在的 server 节点）
+    const savedTabs = loadProjectTabs(id);
+    const serverIds = new Set(
+      get()
+        .nodes.filter((n) => n.node_type === "server")
+        .map((n) => n.id),
+    );
+    const openTabs = savedTabs.ids.filter((nid) => serverIds.has(nid));
+    set({ openTabs });
     // 加载项目环境库 + 旧环境组一次性迁移（幂等；迁移明细/冲突写日志面板）
     await get().loadEnvironments();
     // 拉取未推送变更列表（git status）；无同步目录时后端返回空列表
@@ -659,6 +803,10 @@ export const useAppStore = create<AppState>((set, get) => ({
           .catch(() => {});
       }
     }
+    // 恢复上次激活的 Server 标签
+    if (savedTabs.active != null && serverIds.has(savedTabs.active)) {
+      await get().selectNode(savedTabs.active);
+    }
   },
 
   async reloadNodes(opts) {
@@ -668,6 +816,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     // 节点级增删改后的刷新：保留用户当前展开状态，不重置视图
     if (opts?.keepExpand) {
       set({ nodes });
+      filterOpenTabs(id, nodes);
       return;
     }
     // 默认展开全部目录（少量节点时体验最好）；该项目存过展开记录则按记录恢复（跨重启/切项目的记忆）
@@ -679,6 +828,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       }
     }
     set({ nodes, expandedIds });
+    filterOpenTabs(id, nodes);
   },
 
   async createProject(name, syncDir, resolve) {
@@ -716,6 +866,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     const rest = get().projects.filter((p) => p.id !== id);
     /* 该项目的资源树展开记录随之移除（localStorage 不残留已删项目的数据） */
     localStorage.removeItem(expandedKey(id));
+    localStorage.removeItem(tabsKey(id));
     /* 该项目的未推送变更记录随之移除（分桶数据不残留） */
     set((s) => {
       const changes = { ...s.syncChanges };
@@ -767,12 +918,18 @@ export const useAppStore = create<AppState>((set, get) => ({
     const patch: Partial<AppState> = {
       nodes: remaining,
       resultsByKey: withoutNodeResults(s.resultsByKey, id),
+      openTabs: s.openTabs.filter((x) => x !== id),
     };
     if (s.selectedNodeId === id) {
       patch.selectedNodeId = null;
       patch.selectedToolName = null;
     }
     set(patch as AppState);
+    persistProjectTabs(
+      s.activeProjectId,
+      patch.openTabs ?? s.openTabs,
+      s.selectedNodeId === id ? null : s.selectedNodeId,
+    );
     await get().reloadNodes({ keepExpand: true });
     scheduleSyncExport();
   },
@@ -841,7 +998,9 @@ export const useAppStore = create<AppState>((set, get) => ({
     if (!node || node.node_type !== "server") return;
     // 展开祖先目录，保证选中项可见
     get().revealNode(id);
-    set({ selectedNodeId: id, selectedToolName: null });
+    const openTabs = get().openTabs.includes(id) ? get().openTabs : [...get().openTabs, id];
+    set({ selectedNodeId: id, selectedToolName: null, openTabs });
+    persistProjectTabs(get().activeProjectId, openTabs, id);
     // 按需加载配置摘要（单击即看配置，不自动连接）
     void get().loadConfig(id);
     const autoConnect = opts?.autoConnect === true;

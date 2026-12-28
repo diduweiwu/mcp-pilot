@@ -5,6 +5,10 @@
  */
 import { useEffect, useState } from "react";
 import {
+  ArrowDown,
+  ArrowLeft,
+  ArrowRight,
+  ArrowUp,
   Download,
   Info,
   Loader2,
@@ -21,7 +25,18 @@ import { check, type Update } from "@tauri-apps/plugin-updater";
 import { relaunch } from "@tauri-apps/plugin-process";
 import { useAppStore, MAX_CALL_TIMEOUT_SECS } from "../store";
 import { CHANGELOG_RAW, getVersionNotes } from "../lib/changelog";
-import { ACCENT_COLOR_OPTIONS, UI_SCALE_OPTIONS, type ThemeMode } from "../theme";
+import {
+  ACCENT_COLOR_OPTIONS,
+  TAB_AUTO_MAX_WIDTH_PX,
+  TAB_OVERFLOW_OPTIONS,
+  TAB_POSITION_OPTIONS,
+  TAB_WIDTH_MAX_PX,
+  TAB_WIDTH_MIN_PX,
+  TAB_WIDTH_MODE_OPTIONS,
+  UI_SCALE_OPTIONS,
+  type TabPosition,
+  type ThemeMode,
+} from "../theme";
 import { openRepoPage, REPO_URL } from "../api";
 import { isImeComposing, Modal, Tooltip } from "./ui";
 import { GithubIcon } from "./icons";
@@ -32,6 +47,19 @@ const MODE_OPTIONS: Array<{ key: ThemeMode; label: string; icon: React.ReactNode
   { key: "dark", label: "暗色", icon: <Moon size={14} /> },
   { key: "system", label: "跟随系统", icon: <Monitor size={14} /> },
 ];
+
+/** 标签栏位置 -> 图标 */
+function TabPositionIcon({ pos }: { pos: TabPosition }) {
+  return pos === "top" ? (
+    <ArrowUp size={13} />
+  ) : pos === "bottom" ? (
+    <ArrowDown size={13} />
+  ) : pos === "left" ? (
+    <ArrowLeft size={13} />
+  ) : (
+    <ArrowRight size={13} />
+  );
+}
 
 /** 设置 tab 键 */
 type SettingsTab = "appearance" | "call" | "about";
@@ -103,7 +131,29 @@ function AppearanceSection() {
     setUiScale,
     treeZebra,
     setTreeZebra,
+    tabPosition,
+    setTabPosition,
+    tabOverflow,
+    setTabOverflow,
+    tabWidthMode,
+    setTabWidthMode,
+    tabWidthPx,
+    setTabWidthPx,
   } = useAppStore();
+  /** 固定宽度输入草稿：失焦/回车时才收敛落库，避免输入中间态被强行改写 */
+  const [widthDraft, setWidthDraft] = useState(String(tabWidthPx));
+  useEffect(() => setWidthDraft(String(tabWidthPx)), [tabWidthPx]);
+
+  /** 提交固定宽度：收敛到 100~320px，有变化才落库 */
+  const commitWidth = () => {
+    const n = Number(widthDraft);
+    const v =
+      Number.isFinite(n) && widthDraft.trim() !== ""
+        ? Math.min(TAB_WIDTH_MAX_PX, Math.max(TAB_WIDTH_MIN_PX, Math.round(n)))
+        : tabWidthPx;
+    setWidthDraft(String(v));
+    if (v !== tabWidthPx) void setTabWidthPx(v);
+  };
 
   return (
     <section className="anim-fade-in">
@@ -174,6 +224,101 @@ function AppearanceSection() {
       </div>
       <p className="text-[calc(11.5px*var(--ui-scale))] leading-relaxed text-inksoft/70">
         整体放大界面字号、组件高度、图标与 emoji，标准档为当前尺寸；各栏宽度保持用户拖拽的布局。
+      </p>
+
+      <label className="label mt-4">Server 标签栏位置</label>
+      <div className="mb-1 flex gap-2">
+        {TAB_POSITION_OPTIONS.map((o) => (
+          <button
+            key={o.key}
+            onClick={() => void setTabPosition(o.key)}
+            className={`flex flex-1 items-center justify-center gap-1.5 rounded-md border py-2 text-[calc(12.5px*var(--ui-scale))] transition-colors ${
+              tabPosition === o.key
+                ? "border-primary bg-primarysoft text-primarystrong"
+                : "border-line text-ink hover:bg-hover"
+            }`}
+          >
+            <TabPositionIcon pos={o.key} />
+            {o.label}
+          </button>
+        ))}
+      </div>
+      <p className="text-[calc(11.5px*var(--ui-scale))] leading-relaxed text-inksoft/70">
+        已打开的 MCP Server 标签显示在所选位置；点击标签切换，鼠标中键或悬浮后的关闭图标可关闭标签。
+      </p>
+
+      <label className="label mt-4">标签栏横向溢出</label>
+      <div className="mb-1 flex gap-2">
+        {TAB_OVERFLOW_OPTIONS.map((o) => (
+          <button
+            key={o.key}
+            onClick={() => void setTabOverflow(o.key)}
+            className={`flex flex-1 items-center justify-center gap-1.5 rounded-md border py-2 text-[calc(12.5px*var(--ui-scale))] transition-colors ${
+              tabOverflow === o.key
+                ? "border-primary bg-primarysoft text-primarystrong"
+                : "border-line text-ink hover:bg-hover"
+            }`}
+          >
+            {o.label}
+          </button>
+        ))}
+      </div>
+      <p className="text-[calc(11.5px*var(--ui-scale))] leading-relaxed text-inksoft/70">
+        标签总宽度超过窗口时，可选择横向滚动查看，或自动换行成多行。
+      </p>
+
+      <label className="label mt-4">标签宽度</label>
+      <div className="mb-1 flex gap-2">
+        {TAB_WIDTH_MODE_OPTIONS.map((o) => (
+          <button
+            key={o.key}
+            onClick={() => void setTabWidthMode(o.key)}
+            className={`flex flex-1 items-center justify-center gap-1.5 rounded-md border py-2 text-[calc(12.5px*var(--ui-scale))] transition-colors ${
+              tabWidthMode === o.key
+                ? "border-primary bg-primarysoft text-primarystrong"
+                : "border-line text-ink hover:bg-hover"
+            }`}
+          >
+            {o.label}
+          </button>
+        ))}
+      </div>
+      {tabWidthMode === "fixed" ? (
+        <div className="mb-1 flex items-center gap-2">
+          <input
+            className="field w-24"
+            type="number"
+            min={TAB_WIDTH_MIN_PX}
+            max={TAB_WIDTH_MAX_PX}
+            step={1}
+            value={widthDraft}
+            onChange={(e) => setWidthDraft(e.target.value)}
+            onBlur={commitWidth}
+            onKeyDown={(e) => !isImeComposing(e) && e.key === "Enter" && (e.target as HTMLInputElement).blur()}
+          />
+          <span className="text-[calc(12px*var(--ui-scale))] text-inksoft">px</span>
+          <input
+            type="range"
+            className="min-w-0 flex-1 accent-[var(--c-primary-strong)]"
+            min={TAB_WIDTH_MIN_PX}
+            max={TAB_WIDTH_MAX_PX}
+            step={5}
+            value={tabWidthPx}
+            onChange={(e) => void setTabWidthPx(Number(e.target.value))}
+          />
+          <span className="w-12 text-right text-[calc(11.5px*var(--ui-scale))] text-inksoft">
+            {tabWidthPx}px
+          </span>
+        </div>
+      ) : (
+        <p className="mb-1 text-[calc(11.5px*var(--ui-scale))] leading-relaxed text-inksoft/70">
+          按 Server 名称与工具名自适应宽度，最大 {TAB_AUTO_MAX_WIDTH_PX}px，超出部分截断。
+        </p>
+      )}
+      <p className="text-[calc(11.5px*var(--ui-scale))] leading-relaxed text-inksoft/70">
+        {tabWidthMode === "fixed"
+          ? `固定宽度范围 ${TAB_WIDTH_MIN_PX} ~ ${TAB_WIDTH_MAX_PX}px，默认 150px。`
+          : "自适应宽度随标题内容伸缩，不会超过上限。"}
       </p>
 
       <label className="label mt-4">资源树</label>

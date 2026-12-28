@@ -21,6 +21,76 @@ export const ACCENT_COLOR_OPTIONS: Array<{ key: string; label: string; color: st
   { key: "amber", label: "琥珀", color: "#f59e0b" },
 ];
 
+/** Server 标签栏位置：top/bottom = 上下，left/right = 左右 */
+export type TabPosition = "top" | "bottom" | "left" | "right";
+
+/** 标签栏位置选项（设置 → 外观） */
+export const TAB_POSITION_OPTIONS: Array<{ key: TabPosition; label: string }> = [
+  { key: "top", label: "顶部" },
+  { key: "bottom", label: "底部" },
+  { key: "left", label: "左侧" },
+  { key: "right", label: "右侧" },
+];
+
+/** 标签栏位置默认 key */
+export const DEFAULT_TAB_POSITION: TabPosition = "top";
+
+/** 按 key 解析标签栏位置；未知 key 返回 undefined（回退默认顶部） */
+export function resolveTabPosition(key: string | undefined): TabPosition | undefined {
+  return TAB_POSITION_OPTIONS.find((o) => o.key === key)?.key;
+}
+
+/** 标签栏横向溢出时的处理方式：scroll = 横向滚动条，wrap = 自动换行 */
+export type TabOverflow = "scroll" | "wrap";
+
+/** 标签栏溢出方式选项（设置 → 外观） */
+export const TAB_OVERFLOW_OPTIONS: Array<{ key: TabOverflow; label: string }> = [
+  { key: "scroll", label: "横向滚动" },
+  { key: "wrap", label: "自动换行" },
+];
+
+/** 标签栏溢出方式默认 key */
+export const DEFAULT_TAB_OVERFLOW: TabOverflow = "scroll";
+
+/** 按 key 解析标签栏溢出方式；未知 key 返回 undefined（回退默认横向滚动） */
+export function resolveTabOverflow(key: string | undefined): TabOverflow | undefined {
+  return TAB_OVERFLOW_OPTIONS.find((o) => o.key === key)?.key;
+}
+
+/** 标签宽度模式：auto = 按标题内容自适应（带上限），fixed = 固定宽度（用户可设） */
+export type TabWidthMode = "auto" | "fixed";
+
+/** 标签宽度模式选项（设置 → 外观） */
+export const TAB_WIDTH_MODE_OPTIONS: Array<{ key: TabWidthMode; label: string }> = [
+  { key: "auto", label: "自适应宽度" },
+  { key: "fixed", label: "固定宽度" },
+];
+
+/** 标签宽度模式默认 key */
+export const DEFAULT_TAB_WIDTH_MODE: TabWidthMode = "fixed";
+
+/** 固定宽度默认值（px，标准缩放档） */
+export const DEFAULT_TAB_WIDTH_PX = 150;
+
+/** 固定宽度可设范围（px，标准缩放档） */
+export const TAB_WIDTH_MIN_PX = 100;
+export const TAB_WIDTH_MAX_PX = 320;
+
+/** 自适应宽度的最大上限（px，标准缩放档） */
+export const TAB_AUTO_MAX_WIDTH_PX = 300;
+
+/** 按 key 解析标签宽度模式；未知 key 返回 undefined（回退默认固定宽度） */
+export function resolveTabWidthMode(key: string | undefined): TabWidthMode | undefined {
+  return TAB_WIDTH_MODE_OPTIONS.find((o) => o.key === key)?.key;
+}
+
+/** 把标签固定宽度收敛到合法范围（100 ~ 320px，整数） */
+export function clampTabWidthPx(raw: string | number | undefined): number {
+  const n = typeof raw === "number" ? raw : raw === undefined || raw.trim() === "" ? NaN : Number(raw);
+  if (!Number.isFinite(n)) return DEFAULT_TAB_WIDTH_PX;
+  return Math.min(TAB_WIDTH_MAX_PX, Math.max(TAB_WIDTH_MIN_PX, Math.round(n)));
+}
+
 /** 主题色默认 key（未设置 / 设置了未知 key 时回退） */
 export const DEFAULT_ACCENT_KEY = "sky";
 

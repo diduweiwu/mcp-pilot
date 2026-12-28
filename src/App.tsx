@@ -7,12 +7,14 @@ import { useAppStore } from "./store";
 import { applyThemeMode, watchSystemTheme } from "./theme";
 import { TopBar } from "./components/TopBar";
 import { Workspace } from "./components/Workspace";
+import { ServerTabs } from "./components/ServerTabs";
 import { TopToastHost, showTopToast } from "./components/TopToast";
 import type { ConnStateEvent } from "./types";
 
 export default function App() {
   const init = useAppStore((s) => s.init);
   const applyConnState = useAppStore((s) => s.applyConnState);
+  const tabPosition = useAppStore((s) => s.tabPosition);
 
   useEffect(() => {
     void init();
@@ -97,7 +99,17 @@ export default function App() {
   return (
     <div className="flex h-full flex-col bg-bg text-ink">
       <TopBar />
-      <Workspace />
+      {tabPosition === "top" && <ServerTabs />}
+      {tabPosition === "left" || tabPosition === "right" ? (
+        <div className="flex min-h-0 flex-1">
+          {tabPosition === "left" && <ServerTabs />}
+          <Workspace />
+          {tabPosition === "right" && <ServerTabs />}
+        </div>
+      ) : (
+        <Workspace />
+      )}
+      {tabPosition === "bottom" && <ServerTabs />}
       <TopToastHost />
     </div>
   );

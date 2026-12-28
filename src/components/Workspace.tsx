@@ -68,7 +68,7 @@ export function Workspace() {
   }, [equalizeSignal, equalizeFromExpand, treeCollapsed, toolsCollapsed, paramsCollapsed]);
 
   return (
-    <div className="min-h-0 flex-1" ref={wrapRef}>
+    <div className="min-h-0 min-w-0 flex-1" ref={wrapRef}>
       {/* key 随折叠组合变化，切换时重建分栏并应用对应比例 */}
       <Allotment
         key={`${treeCollapsed}-${toolsCollapsed}-${paramsCollapsed}`}
